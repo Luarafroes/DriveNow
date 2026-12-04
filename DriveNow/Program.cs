@@ -1,5 +1,6 @@
 using DriveNow.Components;
 using DriveNow.Services;
+using Microsoft.AspNetCore.Components.Authorization;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -22,7 +23,12 @@ builder.Services.AddHttpClient<LocationService>(client =>
     client.BaseAddress = new Uri("https://egolance.com/");
 });
 
-
+builder.Services.AddAuthorizationCore();
+builder.Services.AddCascadingAuthenticationState();
+builder.Services.AddScoped<CustomAuthStateProvider>();
+builder.Services.AddScoped<AuthenticationStateProvider>(sp =>
+    sp.GetRequiredService<CustomAuthStateProvider>());
+builder.Services.AddScoped<AuthService>();
 
 var app = builder.Build();
 

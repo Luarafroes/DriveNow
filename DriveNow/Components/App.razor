@@ -1,4 +1,9 @@
-﻿<!DOCTYPE html>
+﻿@code {
+    private static readonly IComponentRenderMode renderMode =
+        new InteractiveServerRenderMode(prerender: false);
+}
+
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -9,11 +14,11 @@
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["DriveNow.styles.css"]" />
     <ImportMap />
-    <HeadOutlet />
+    <HeadOutlet @rendermode="renderMode" />
 </head>
 
 <body>
-    <Routes />
+    <Routes @rendermode="renderMode" />
     <ReconnectModal />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
 </body>
