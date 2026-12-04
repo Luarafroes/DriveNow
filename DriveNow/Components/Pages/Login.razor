@@ -1,0 +1,69 @@
+﻿@page "/login"
+@layout LoginLayout
+@using System.ComponentModel.DataAnnotations
+@inject AuthService AuthService
+@inject NavigationManager Navigation
+
+<PageTitle>Login - DriveNow</PageTitle>
+
+<div class="card shadow p-4" style="width: 100%; max-width: 400px;">
+    <h2 class="text-center mb-1">DriveNow</h2>
+    <p class="text-center text-muted mb-4">Staff login</p>
+
+    <EditForm Model="model" OnValidSubmit="HandleLogin">
+        <DataAnnotationsValidator />
+
+        <div class="mb-3">
+            <label class="form-label">Username</label>
+            <InputText class="form-control" @bind-Value="model.Username" />
+            <ValidationMessage For="() => model.Username" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Password</label>
+            <InputText type="password" class="form-control" @bind-Value="model.Password" />
+            <ValidationMessage For="() => model.Password" />
+        </div>
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert alert-danger py-2">@errorMessage</div>
+        }
+
+        <button type="submit" class="btn btn-primary w-100" disabled="@isBusy">
+            @(isBusy ? "Signing in..." : "Login")
+        </button>
+    </EditForm>
+</div>
+
+@code {
+    private readonly LoginModel model = new();
+    private string? errorMessage;
+    private bool isBusy;
+
+    private async Task HandleLogin()
+    {
+        isBusy = true;
+        errorMessage = null;
+
+        var success = await AuthService.LoginAsync(model.Username, model.Password);
+        if (success)
+        {
+            Navigation.NavigateTo("/");
+        }
+        else
+        {
+            errorMessage = "Invalid username or password.";
+            isBusy = false;
+        }
+    }
+
+    private class LoginModel
+    {
+        [Required(ErrorMessage = "Username is required.")]
+        public string Username { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Password is required.")]
+        public string Password { get; set; } = string.Empty;
+    }
+}
