@@ -1,5 +1,7 @@
 ﻿@page "/"
 @inject DriveNow.Services.CarService CarService
+@inject DriveNow.Services.BookingService BookingService
+@inject DriveNow.Services.LocationService LocationService
 
 <h1>DriveNow</h1>
 
@@ -17,7 +19,12 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        var result = await CarService.GetAllAsync();
-        message = result.Success ? $"Loaded {result.Data!.Count} cars" : result.ErrorMessage;
+        var cars = await CarService.GetAllAsync();
+        var bookings = await BookingService.GetAllAsync();
+        var locations = await LocationService.GetAllAsync();
+
+        message = $"Cars: {(cars.Success ? cars.Data!.Count.ToString() : cars.ErrorMessage)} | " +
+                  $"Bookings: {(bookings.Success ? bookings.Data!.Count.ToString() : bookings.ErrorMessage)} | " +
+                  $"Locations: {(locations.Success ? locations.Data!.Count.ToString() : locations.ErrorMessage)}";
     }
 }

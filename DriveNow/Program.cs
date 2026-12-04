@@ -22,6 +22,8 @@ builder.Services.AddHttpClient<LocationService>(client =>
     client.BaseAddress = new Uri("https://egolance.com/");
 });
 
+
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
