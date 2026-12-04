@@ -12,6 +12,16 @@ builder.Services.AddHttpClient<CarService>(client =>
     client.BaseAddress = new Uri("https://egolance.com/");
 });
 
+builder.Services.AddHttpClient<BookingService>(client =>
+{
+    client.BaseAddress = new Uri("https://egolance.com/");
+});
+
+builder.Services.AddHttpClient<LocationService>(client =>
+{
+    client.BaseAddress = new Uri("https://egolance.com/");
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
