@@ -1,7 +1,23 @@
 ﻿@page "/"
+@inject DriveNow.Services.CarService CarService
 
-<PageTitle>Home</PageTitle>
+<h1>DriveNow</h1>
 
-<h1>Hello, world!</h1>
+@if (message is null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <p>@message</p>
+}
 
-Welcome to your new app.
+@code {
+    private string? message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await CarService.GetAllAsync();
+        message = result.Success ? $"Loaded {result.Data!.Count} cars" : result.ErrorMessage;
+    }
+}

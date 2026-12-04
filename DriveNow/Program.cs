@@ -1,10 +1,16 @@
 using DriveNow.Components;
+using DriveNow.Services;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+builder.Services.AddHttpClient<CarService>(client =>
+{
+    client.BaseAddress = new Uri("https://egolance.com/");
+});
 
 var app = builder.Build();
 
