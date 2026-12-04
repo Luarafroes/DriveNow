@@ -1,9 +1,22 @@
-﻿@inherits LayoutComponentBase
+﻿@inject AuthService AuthService
+@inject NavigationManager Navigation
+@inherits LayoutComponentBase
 
 @Body
 
-<div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
-    <span class="dismiss">🗙</span>
+<div class="top-row px-4">
+    <AuthorizeView>
+        <Authorized>
+            <span class="me-3">Hello, @context.User.Identity?.Name</span>
+            <button class="btn btn-outline-secondary btn-sm" @onclick="Logout">Logout</button>
+        </Authorized>
+    </AuthorizeView>
 </div>
+
+@code {
+    private async Task Logout()
+    {
+        await AuthService.LogoutAsync();
+        Navigation.NavigateTo("login");
+    }
+}
