@@ -1,16 +1,30 @@
-﻿@inject AuthService AuthService
+﻿@inherits LayoutComponentBase
+@inject AuthService AuthService
 @inject NavigationManager Navigation
-@inherits LayoutComponentBase
 
-@Body
+<div class="container-fluid">
+    <div class="row min-vh-100">
 
-<div class="top-row px-4">
-    <AuthorizeView>
-        <Authorized>
-            <span class="me-3">Hello, @context.User.Identity?.Name</span>
-            <button class="btn btn-outline-secondary btn-sm" @onclick="Logout">Logout</button>
-        </Authorized>
-    </AuthorizeView>
+        <aside class="col-12 col-md-3 col-lg-2 bg-dark text-white p-0">
+            <NavMenu />
+        </aside>
+
+        <div class="col-12 col-md-9 col-lg-10 p-0 d-flex flex-column">
+            <header class="bg-light border-bottom px-4 py-2 d-flex justify-content-end align-items-center">
+                <AuthorizeView>
+                    <Authorized>
+                        <span class="me-3">Hello, @context.User.Identity?.Name</span>
+                        <button class="btn btn-outline-secondary btn-sm" @onclick="Logout">Logout</button>
+                    </Authorized>
+                </AuthorizeView>
+            </header>
+
+            <main class="flex-grow-1 p-4">
+                @Body
+            </main>
+        </div>
+
+    </div>
 </div>
 
 @code {
