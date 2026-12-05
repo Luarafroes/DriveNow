@@ -1,31 +1,87 @@
 ﻿@page "/"
 @attribute [Authorize]
-@inject DriveNow.Services.CarService CarService
-@inject DriveNow.Services.BookingService BookingService
-@inject DriveNow.Services.LocationService LocationService
+@inject CarService CarService
+@inject BookingService BookingService
+@inject LocationService LocationService
 
-<h1>DriveNow</h1>
+<PageTitle>Dashboard - DriveNow</PageTitle>
 
-@if (message is null)
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Dashboard</h1>
+    <button class="btn btn-outline-primary btn-sm" @onclick="LoadAsync" disabled="@isLoading">
+        🔄 Refresh
+    </button>
+</div>
+
+<AppAlert Message="@errorMessage" Type="danger" />
+
+@if (isLoading)
 {
-    <p>Loading...</p>
+    <LoadingSpinner Text="Loading dashboard..." />
 }
 else
 {
-    <p>@message</p>
+    <div class="row g-3">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <DashboardCard Title="Total Cars" Value="@Show(totalCars)" Icon="🚘" Color="bg-primary" />
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <DashboardCard Title="Available Cars" Value="@Show(availableCars)" Icon="✅" Color="bg-success" />
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <DashboardCard Title="Active Bookings" Value="@Show(activeBookings)" Icon="📅" Color="bg-warning text-dark" />
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <DashboardCard Title="Total Locations" Value="@Show(totalLocations)" Icon="📍" Color="bg-info text-dark" />
+        </div>
+    </div>
 }
 
 @code {
-    private string? message;
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    private int? totalCars;
+    private int? availableCars;
+    private int? activeBookings;
+    private int? totalLocations;
 
     protected override async Task OnInitializedAsync()
     {
-        var cars = await CarService.GetAllAsync();
-        var bookings = await BookingService.GetAllAsync();
-        var locations = await LocationService.GetAllAsync();
-
-        message = $"Cars: {(cars.Success ? cars.Data!.Count.ToString() : cars.ErrorMessage)} | " +
-                  $"Bookings: {(bookings.Success ? bookings.Data!.Count.ToString() : bookings.ErrorMessage)} | " +
-                  $"Locations: {(locations.Success ? locations.Data!.Count.ToString() : locations.ErrorMessage)}";
+        await LoadAsync();
     }
+
+    private async Task LoadAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        // Start all three API calls at once instead of one after another
+        var carsTask = CarService.GetAllAsync();
+        var bookingsTask = BookingService.GetAllAsync();
+        var locationsTask = LocationService.GetAllAsync();
+        await Task.WhenAll(carsTask, bookingsTask, locationsTask);
+
+        var cars = await carsTask;
+        var bookings = await bookingsTask;
+        var locations = await locationsTask;
+
+        totalCars = cars.Success ? cars.Data!.Count : null;
+        availableCars = cars.Success ? cars.Data!.Count(c => c.Available) : null;
+        activeBookings = bookings.Success
+            ? bookings.Data!.Count(b => b.EndDate.Date >= DateTime.Today)
+            : null;
+        totalLocations = locations.Success ? locations.Data!.Count : null;
+
+        var errors = new List<string>();
+        if (!cars.Success) errors.Add(cars.ErrorMessage!);
+        if (!bookings.Success) errors.Add(bookings.ErrorMessage!);
+        if (!locations.Success) errors.Add(locations.ErrorMessage!);
+        errorMessage = errors.Count > 0 ? string.Join(" ", errors) : null;
+
+        isLoading = false;
+    }
+
+    // Shows a dash instead of a number if that API failed
+    private static string Show(int? value) => value?.ToString() ?? "–";
 }
