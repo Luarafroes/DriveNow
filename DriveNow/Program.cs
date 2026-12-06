@@ -22,6 +22,7 @@ builder.Services.AddHttpClient<LocationService>(client =>
 {
     client.BaseAddress = new Uri("https://egolance.com/");
 });
+builder.Services.AddScoped<AppState>();
 
 builder.Services.AddAuthorizationCore();
 builder.Services.AddCascadingAuthenticationState();

@@ -1,5 +1,69 @@
-﻿<h3>LocationDetails</h3>
+﻿@page "/locations/{Id:int}"
+@attribute [Authorize]
+@inject LocationService LocationService
+
+<PageTitle>@(location?.BranchName ?? "Location") - DriveNow</PageTitle>
+
+<a class="btn btn-outline-secondary btn-sm mb-4" href="locations">← Back to locations</a>
+
+@if (isLoading)
+{
+    <LoadingSpinner Text="Loading location..." />
+}
+else if (location is null)
+{
+    <AppAlert Message="@errorMessage" Type="danger" />
+}
+else
+{
+    <div class="card shadow-sm" style="max-width: 600px;">
+        <div class="card-body">
+            <h1 class="h3 card-title">📍 @location.BranchName</h1>
+            <hr />
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Branch</dt>
+                <dd class="col-sm-9">@location.BranchName</dd>
+
+                <dt class="col-sm-3">City</dt>
+                <dd class="col-sm-9">@location.City</dd>
+
+                <dt class="col-sm-3">County</dt>
+                <dd class="col-sm-9">@location.County</dd>
+            </dl>
+        </div>
+        <div class="card-footer bg-transparent">
+            <a class="btn btn-outline-primary btn-sm"
+               href="https://www.google.com/maps/search/?api=1&query=@Uri.EscapeDataString($"{location.BranchName}, {location.City}, {location.County}, Ireland")"
+               target="_blank" rel="noopener noreferrer">
+                🗺️ Open in Google Maps
+            </a>
+        </div>
+    </div>
+}
 
 @code {
+    [Parameter] public int Id { get; set; }
 
+    private Location? location;
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        var result = await LocationService.GetByIdAsync(Id);
+        if (result.Success)
+        {
+            location = result.Data;
+        }
+        else
+        {
+            location = null;
+            errorMessage = result.ErrorMessage;
+        }
+
+        isLoading = false;
+    }
 }

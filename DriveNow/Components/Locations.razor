@@ -31,7 +31,7 @@ else
     <div class="row g-2 mb-3">
         <div class="col-12 col-md-6">
             <SearchBox @bind-Value="searchText"
-                       Placeholder="Search by name, address or phone..." />
+                       Placeholder="Search by branch, city or county..." />
         </div>
         <div class="col-12 col-md-6 d-flex align-items-center text-muted small">
             Showing @filteredLocations.Count of @locations.Count locations
@@ -70,9 +70,9 @@ else
                 return locations;
 
             return locations.Where(l =>
-                l.Name.Contains(term, StringComparison.OrdinalIgnoreCase)
-                || l.Address.Contains(term, StringComparison.OrdinalIgnoreCase)
-                || l.Phone.Contains(term, StringComparison.OrdinalIgnoreCase))
+                l.BranchName.Contains(term, StringComparison.OrdinalIgnoreCase)
+                || l.City.Contains(term, StringComparison.OrdinalIgnoreCase)
+                || l.County.Contains(term, StringComparison.OrdinalIgnoreCase))
                 .ToList();
         }
     }

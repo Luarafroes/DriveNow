@@ -1,4 +1,8 @@
-﻿<div class="p-3 border-bottom border-secondary">
+﻿@implements IDisposable
+@inject AppState AppState
+@inject AuthenticationStateProvider AuthProvider
+
+<div class="p-3 border-bottom border-secondary">
     <a class="text-white fs-4 text-decoration-none" href="">🚗 DriveNow</a>
 </div>
 
@@ -6,9 +10,43 @@
     <Authorized>
         <nav class="nav nav-pills flex-column p-2 gap-1">
             <NavLink class="nav-link text-white" href="" Match="NavLinkMatch.All">📊 Dashboard</NavLink>
-            <NavLink class="nav-link text-white" href="cars">🚘 Cars</NavLink>
-            <NavLink class="nav-link text-white" href="bookings">📅 Bookings</NavLink>
+
+            <NavLink class="nav-link text-white d-flex justify-content-between align-items-center" href="cars">
+                <span>🚘 Cars</span>
+                @if (AppState.AvailableCars is not null)
+                {
+                    <span class="badge bg-success" title="Available cars">@AppState.AvailableCars</span>
+                }
+            </NavLink>
+
+            <NavLink class="nav-link text-white d-flex justify-content-between align-items-center" href="bookings">
+                <span>📅 Bookings</span>
+                @if (AppState.ActiveBookings is not null)
+                {
+                    <span class="badge bg-warning text-dark" title="Active bookings">@AppState.ActiveBookings</span>
+                }
+            </NavLink>
+
             <NavLink class="nav-link text-white" href="locations">📍 Locations</NavLink>
         </nav>
     </Authorized>
 </AuthorizeView>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        AppState.OnChange += HandleChange;
+
+        // Only fetch the numbers when someone is logged in
+        var auth = await AuthProvider.GetAuthenticationStateAsync();
+        if (auth.User.Identity?.IsAuthenticated == true)
+        {
+            await AppState.RefreshAsync();
+        }
+    }
+
+    // The event may fire from another component's code, so hop onto the UI thread
+    private void HandleChange() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => AppState.OnChange -= HandleChange;
+}

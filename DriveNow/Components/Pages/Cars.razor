@@ -1,6 +1,7 @@
 ﻿@page "/cars"
 @attribute [Authorize]
 @inject CarService CarService
+@inject AppState AppState
 
 <PageTitle>Cars - DriveNow</PageTitle>
 
@@ -231,6 +232,7 @@ else
             showForm = false;
             isSaving = false;
             await LoadAsync();
+            await AppState.RefreshAsync();
         }
         else
         {
@@ -272,6 +274,7 @@ else
         {
             successMessage = $"{name} was deleted.";
             await LoadAsync();
+            await AppState.RefreshAsync();
         }
         else
         {
