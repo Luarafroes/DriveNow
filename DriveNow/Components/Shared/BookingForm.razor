@@ -1,0 +1,159 @@
+﻿<div class="modal-backdrop fade show"></div>
+<div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+
+            <EditForm Model="Model" OnValidSubmit="Submit">
+                <DataAnnotationsValidator />
+
+                <div class="modal-header">
+                    <h5 class="modal-title">New booking</h5>
+                    <button type="button" class="btn-close" aria-label="Close"
+                            @onclick="OnCancel" disabled="@IsBusy"></button>
+                </div>
+
+                <div class="modal-body">
+                    <AppAlert Message="@ErrorMessage" Type="danger" />
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Car</label>
+                            <InputSelect class="form-select" @bind-Value="Model.CarId">
+                                <option value="0">-- Select a car --</option>
+                                @foreach (var car in Cars)
+                                {
+                                    <option value="@car.Id">@CarLabel(car)</option>
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="() => Model.CarId" />
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Customer name</label>
+                            <InputText class="form-control" @bind-Value="Model.CustomerName" />
+                            <ValidationMessage For="() => Model.CustomerName" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Start date</label>
+                            <InputDate class="form-control" @bind-Value="Model.StartDate"
+                                       min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                            <ValidationMessage For="() => Model.StartDate" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">End date</label>
+                            <InputDate class="form-control" @bind-Value="Model.EndDate"
+                                       min="@Model.StartDate.AddDays(1).ToString("yyyy-MM-dd")" />
+                            <ValidationMessage For="() => Model.EndDate" />
+                        </div>
+
+                        @if (SelectedCar is not null)
+                        {
+                            <div class="col-12">
+                                <div class="border rounded p-3 bg-light">
+                                    <div>
+                                        <strong>@SelectedCar.Make @SelectedCar.Model</strong>
+                                        — €@SelectedCar.DailyRate.ToString("N2") per day
+                                    </div>
+
+                                    @if (Days > 0)
+                                    {
+                                        <div class="mt-1">
+                                            Estimated cost: <strong>€@((Days * SelectedCar.DailyRate).ToString("N2"))</strong>
+                                            for @Days @(Days == 1 ? "day" : "days")
+                                        </div>
+                                    }
+
+                                    @if (SelectedCarBookings.Count > 0)
+                                    {
+                                        <div class="mt-2 small">
+                                            <span class="text-muted">Already booked:</span>
+                                            @foreach (var b in SelectedCarBookings)
+                                            {
+                                                <span class="badge bg-secondary me-1">
+                                                    @b.StartDate.ToString("dd MMM yyyy") → @b.EndDate.ToString("dd MMM yyyy")
+                                                </span>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        @if (Conflict is not null)
+                        {
+                            <div class="col-12">
+                                <div class="alert alert-danger mb-0">
+                                    This car is already booked from
+                                    @Conflict.StartDate.ToString("dd MMM yyyy") to @Conflict.EndDate.ToString("dd MMM yyyy").
+                                    Please choose different dates or another car.
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="OnCancel" disabled="@IsBusy">Cancel</button>
+                    <button type="submit" class="btn btn-primary" disabled="@(IsBusy || Conflict is not null)">
+                        @(IsBusy ? "Saving..." : "Create booking")
+                    </button>
+                </div>
+            </EditForm>
+
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Booking Model { get; set; } = new();
+    [Parameter, EditorRequired] public List<Car> Cars { get; set; } = new();
+    [Parameter, EditorRequired] public List<Booking> ExistingBookings { get; set; } = new();
+    [Parameter] public bool IsBusy { get; set; }
+    [Parameter] public string? ErrorMessage { get; set; }
+    [Parameter] public EventCallback<Booking> OnSubmit { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private Car? SelectedCar => Cars.FirstOrDefault(c => c.Id == Model.CarId);
+
+    private int Days => (Model.EndDate.Date - Model.StartDate.Date).Days;
+
+    // Upcoming and in-progress bookings for the chosen car
+    private List<Booking> SelectedCarBookings => ExistingBookings
+        .Where(b => b.CarId == Model.CarId && b.EndDate.Date >= DateTime.Today)
+        .OrderBy(b => b.StartDate)
+        .ToList();
+
+    // Two bookings overlap when each one starts before the other ends
+    private Booking? Conflict
+    {
+        get
+        {
+            if (Model.CarId == 0 || Days <= 0)
+                return null;
+
+            return ExistingBookings.FirstOrDefault(b =>
+                b.CarId == Model.CarId
+                && Model.StartDate.Date < b.EndDate.Date
+                && Model.EndDate.Date > b.StartDate.Date);
+        }
+    }
+
+    private string CarLabel(Car car)
+    {
+        var label = $"{car.Make} {car.Model} ({car.RegistrationNumber})";
+        var bookedNow = ExistingBookings.Any(b => b.CarId == car.Id
+            && b.StartDate.Date <= DateTime.Today && b.EndDate.Date >= DateTime.Today);
+
+        return (bookedNow || !car.Available) ? label + " – unavailable now" : label;
+    }
+
+    private async Task Submit()
+    {
+        if (Conflict is not null)
+            return;
+
+        await OnSubmit.InvokeAsync(Model);
+    }
+}

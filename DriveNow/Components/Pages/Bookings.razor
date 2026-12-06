@@ -1,0 +1,275 @@
+﻿@page "/bookings"
+@attribute [Authorize]
+@inject BookingService BookingService
+@inject CarService CarService
+
+<PageTitle>Bookings - DriveNow</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Bookings</h1>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-primary btn-sm" @onclick="LoadAsync"
+                disabled="@(isLoading || isSaving || isDeleting)">
+            🔄 Refresh
+        </button>
+        <button class="btn btn-primary btn-sm" @onclick="StartAdd"
+                disabled="@(isLoading || isSaving || isDeleting || cars.Count == 0)">
+            ➕ New booking
+        </button>
+    </div>
+</div>
+
+<AppAlert Message="@errorMessage" Type="danger" />
+<AppAlert Message="@successMessage" Type="success" Dismissible="true" OnDismiss="DismissSuccess" />
+
+@if (showForm)
+{
+    <BookingForm Model="formModel"
+                 Cars="cars"
+                 ExistingBookings="bookings"
+                 IsBusy="isSaving"
+                 ErrorMessage="@formError"
+                 OnSubmit="SaveAsync"
+                 OnCancel="CancelForm" />
+}
+
+<ConfirmDeleteModal Show="showDeleteModal"
+                    Title="Cancel booking"
+                    Message="@DeleteMessage"
+                    IsBusy="isDeleting"
+                    OnConfirm="ConfirmDeleteAsync"
+                    OnCancel="CancelDelete" />
+
+@if (isLoading)
+{
+    <LoadingSpinner Text="Loading bookings..." />
+}
+else
+{
+    var unavailable = UnavailableNow;
+
+    @if (unavailable.Count > 0)
+    {
+        <div class="alert alert-warning">
+            <strong>🚫 Vehicles unavailable right now (active bookings)</strong>
+            <ul class="mb-0 mt-2">
+                @foreach (var b in unavailable)
+                {
+                    <li>
+                        @CarName(b.CarId) — booked until @b.EndDate.ToString("dd MMM yyyy")
+                        (@b.CustomerName)
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+
+    @if (bookings.Count == 0)
+    {
+        @if (errorMessage is null)
+        {
+            <p class="text-muted">No bookings found.</p>
+        }
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Customer</th>
+                        <th>Car</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Days</th>
+                        <th class="text-end">Est. cost</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var booking in bookings)
+                    {
+                        var status = StatusOf(booking);
+                        var days = (booking.EndDate.Date - booking.StartDate.Date).Days;
+                        var car = CarFor(booking);
+
+                        <tr @key="booking.Id">
+                            <td>@booking.CustomerName</td>
+                            <td>@CarName(booking.CarId)</td>
+                            <td>@booking.StartDate.ToString("dd MMM yyyy")</td>
+                            <td>@booking.EndDate.ToString("dd MMM yyyy")</td>
+                            <td>@days</td>
+                            <td class="text-end">
+                                @(car is null ? "–" : "€" + (days * car.DailyRate).ToString("N2"))
+                            </td>
+                            <td><span class="badge @status.Css">@status.Text</span></td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-danger"
+                                        @onclick="() => StartDelete(booking)"
+                                        disabled="@(isSaving || isDeleting)">
+                                    🗑️ Delete
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@code {
+    private List<Booking> bookings = new();
+    private List<Car> cars = new();
+    private bool isLoading = true;
+    private string? errorMessage;
+    private string? successMessage;
+
+    // Form state
+    private bool showForm;
+    private bool isSaving;
+    private string? formError;
+    private Booking formModel = new();
+
+    // Delete state
+    private bool showDeleteModal;
+    private bool isDeleting;
+    private Booking? bookingToDelete;
+
+    private string DeleteMessage => bookingToDelete is null
+        ? string.Empty
+        : $"Delete the booking for {bookingToDelete.CustomerName} ({CarName(bookingToDelete.CarId)}, " +
+          $"{bookingToDelete.StartDate:dd MMM yyyy} to {bookingToDelete.EndDate:dd MMM yyyy})? This cannot be undone.";
+
+    // Bookings that are happening today: these cars cannot be rented right now
+    private List<Booking> UnavailableNow => bookings
+        .Where(b => b.StartDate.Date <= DateTime.Today && b.EndDate.Date >= DateTime.Today)
+        .OrderBy(b => b.EndDate)
+        .ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        var carsTask = CarService.GetAllAsync();
+        var bookingsTask = BookingService.GetAllAsync();
+        await Task.WhenAll(carsTask, bookingsTask);
+
+        var carsResult = await carsTask;
+        var bookingsResult = await bookingsTask;
+
+        cars = carsResult.Success ? carsResult.Data! : new List<Car>();
+        bookings = bookingsResult.Success
+            ? bookingsResult.Data!.OrderByDescending(b => b.StartDate).ToList()
+            : new List<Booking>();
+
+        var errors = new List<string>();
+        if (!carsResult.Success) errors.Add(carsResult.ErrorMessage!);
+        if (!bookingsResult.Success) errors.Add(bookingsResult.ErrorMessage!);
+        errorMessage = errors.Count > 0 ? string.Join(" ", errors) : null;
+
+        isLoading = false;
+    }
+
+    private Car? CarFor(Booking booking) => cars.FirstOrDefault(c => c.Id == booking.CarId);
+
+    private string CarName(int carId)
+    {
+        var car = cars.FirstOrDefault(c => c.Id == carId);
+        return car is null
+            ? $"Car #{carId}"
+            : $"{car.Make} {car.Model} ({car.RegistrationNumber})";
+    }
+
+    private static (string Text, string Css) StatusOf(Booking booking)
+    {
+        var today = DateTime.Today;
+        if (booking.EndDate.Date < today) return ("Finished", "bg-secondary");
+        if (booking.StartDate.Date > today) return ("Upcoming", "bg-info text-dark");
+        return ("In progress", "bg-warning text-dark");
+    }
+
+    private void StartAdd()
+    {
+        formModel = new Booking();
+        formError = null;
+        successMessage = null;
+        showForm = true;
+    }
+
+    private void CancelForm()
+    {
+        showForm = false;
+        formError = null;
+    }
+
+    private async Task SaveAsync(Booking booking)
+    {
+        isSaving = true;
+        formError = null;
+
+        var result = await BookingService.CreateAsync(booking);
+
+        if (result.Success)
+        {
+            successMessage = $"Booking created for {booking.CustomerName}.";
+            showForm = false;
+            isSaving = false;
+            await LoadAsync();
+        }
+        else
+        {
+            // Keep the form open, e.g. when the API replies 409 because of an overlap
+            formError = result.ErrorMessage;
+            isSaving = false;
+        }
+    }
+
+    private void StartDelete(Booking booking)
+    {
+        bookingToDelete = booking;
+        successMessage = null;
+        errorMessage = null;
+        showDeleteModal = true;
+    }
+
+    private void CancelDelete()
+    {
+        showDeleteModal = false;
+        bookingToDelete = null;
+    }
+
+    private async Task ConfirmDeleteAsync()
+    {
+        if (bookingToDelete is null)
+            return;
+
+        isDeleting = true;
+        var name = bookingToDelete.CustomerName;
+
+        var result = await BookingService.DeleteAsync(bookingToDelete.Id);
+
+        showDeleteModal = false;
+        bookingToDelete = null;
+        isDeleting = false;
+
+        if (result.Success)
+        {
+            successMessage = $"Booking for {name} was deleted.";
+            await LoadAsync();
+        }
+        else
+        {
+            errorMessage = result.ErrorMessage;
+        }
+    }
+
+    private void DismissSuccess() => successMessage = null;
+}
