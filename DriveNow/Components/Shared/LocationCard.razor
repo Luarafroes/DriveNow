@@ -1,0 +1,14 @@
+﻿<div class="card h-100 shadow-sm">
+    <div class="card-body">
+        <h5 class="card-title">📍 @Location.Name</h5>
+        <p class="card-text mb-1">@Location.Address</p>
+        <p class="card-text text-muted mb-0">📞 @Location.Phone</p>
+    </div>
+    <div class="card-footer bg-transparent border-0 pb-3">
+        <a class="btn btn-primary btn-sm" href="locations/@Location.Id">View details</a>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Location Location { get; set; } = new();
+}
