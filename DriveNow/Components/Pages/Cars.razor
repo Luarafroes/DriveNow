@@ -7,10 +7,10 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="h3 mb-0">Cars</h1>
     <div class="d-flex gap-2">
-        <button class="btn btn-outline-primary btn-sm" @onclick="LoadAsync" disabled="@(isLoading || isSaving)">
+        <button class="btn btn-outline-primary btn-sm" @onclick="LoadAsync" disabled="@(isLoading || isSaving || isDeleting)">
             🔄 Refresh
         </button>
-        <button class="btn btn-primary btn-sm" @onclick="StartAdd" disabled="@isSaving">
+        <button class="btn btn-primary btn-sm" @onclick="StartAdd" disabled="@(isSaving || isDeleting)">
             ➕ Add car
         </button>
     </div>
@@ -29,6 +29,13 @@
              OnSubmit="SaveAsync"
              OnCancel="CancelForm" />
 }
+
+<ConfirmDeleteModal Show="showDeleteModal"
+                    Title="Delete car"
+                    Message="@DeleteMessage"
+                    IsBusy="isDeleting"
+                    OnConfirm="ConfirmDeleteAsync"
+                    OnCancel="CancelDelete" />
 
 @if (isLoading)
 {
@@ -102,10 +109,14 @@ else
                                     <span class="badge bg-danger">Unavailable</span>
                                 }
                             </td>
-                            <td class="text-end">
+                            <td class="text-end text-nowrap">
                                 <button class="btn btn-sm btn-outline-primary" @onclick="() => StartEdit(car)"
-                                        disabled="@isSaving">
+                                        disabled="@(isSaving || isDeleting)">
                                     ✏️ Edit
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" @onclick="() => StartDelete(car)"
+                                        disabled="@(isSaving || isDeleting)">
+                                    🗑️ Delete
                                 </button>
                             </td>
                         </tr>
@@ -132,8 +143,17 @@ else
     private string? formError;
     private Car formModel = new();
 
+    // Delete state
+    private bool showDeleteModal;
+    private bool isDeleting;
+    private Car? carToDelete;
+
     private List<Car> FilteredCars =>
         cars.Where(c => MatchesSearch(c) && MatchesAvailability(c)).ToList();
+
+    private string DeleteMessage => carToDelete is null
+        ? string.Empty
+        : $"Are you sure you want to delete {carToDelete.Make} {carToDelete.Model} ({carToDelete.RegistrationNumber})? This cannot be undone.";
 
     protected override async Task OnInitializedAsync()
     {
@@ -220,24 +240,30 @@ else
         }
     }
 
-    private void DismissSuccess() => successMessage = null;
-
-    private bool MatchesSearch(Car car)
+    private void StartDelete(Car car)
     {
-        var term = searchText.Trim();
-        if (term.Length == 0)
-            return true;
-
-        return car.RegistrationNumber.Contains(term, StringComparison.OrdinalIgnoreCase)
-            || car.Make.Contains(term, StringComparison.OrdinalIgnoreCase)
-            || car.Model.Contains(term, StringComparison.OrdinalIgnoreCase)
-            || car.FuelType.Contains(term, StringComparison.OrdinalIgnoreCase);
+        carToDelete = car;
+        successMessage = null;
+        errorMessage = null;
+        showDeleteModal = true;
     }
 
-    private bool MatchesAvailability(Car car) => availabilityFilter switch
+    private void CancelDelete()
     {
-        "available" => car.Available,
-        "unavailable" => !car.Available,
-        _ => true
-    };
-}
+        showDeleteModal = false;
+        carToDelete = null;
+    }
+
+    private async Task ConfirmDeleteAsync()
+    {
+        if (carToDelete is null)
+            return;
+
+        isDeleting = true;
+        var name = $"{carToDelete.Make} {carToDelete.Model} ({carToDelete.RegistrationNumber})";
+
+        var result = await CarService.DeleteAsync(carToDelete.Id);
+
+        showDeleteModal = false;
+        carToDelete = null;
+        isDeleting = false;
