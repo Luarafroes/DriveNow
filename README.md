@@ -1,1 +1,204 @@
 # DriveNow
+
+A car rental management web application developed using **Blazor Web App (.NET 10)**. The application allows staff members to log in and manage cars, create and cancel bookings, and view car rental branch locations.
+
+**CA3 – Full Stack Development 1 (Final Project)**
+
+---
+
+## Project Description
+
+DriveNow is a web application designed to help staff manage the main activities of a car rental company.
+
+After logging in, staff can access a dashboard where they can see information about the cars, bookings and rental locations. They can also add, edit and manage vehicles, create bookings for customers and check the different branch locations.
+
+The application works as a front end and gets its information from three REST APIs provided by egolance.com. I used separate services to communicate with the APIs and added error handling to make sure users receive helpful messages when something goes wrong.
+
+## Features
+
+### Login and User Roles
+
+- Users can log in and log out.
+- Custom authentication using an `AuthenticationStateProvider`.
+- Login information is kept in protected browser session storage, so users stay logged in when refreshing the page.
+- All pages except the Login page require authentication.
+- Two different user roles: **Admin** and **Staff**.
+- Only Admin users can delete cars.
+
+### Dashboard
+
+- Displays four statistics: Total Cars, Available Cars, Active Bookings and Total Locations.
+- Refresh button to update the information.
+- Loading indicators while information is being retrieved.
+- Displays fallback information if one of the APIs is unavailable.
+
+### Cars
+
+- View all available cars in a table.
+- Search cars by registration, make, model or fuel type.
+- Filter cars by availability.
+- Add new cars and edit existing ones using a pop-up form.
+- Form validation with helpful error messages.
+- Delete cars with a confirmation message (Admin only).
+
+### Bookings
+
+- View all bookings and their current status (Upcoming, In Progress or Finished).
+- Display booking duration and estimated cost.
+- Create new bookings by entering the customer's name and booking dates.
+- Prevent overlapping bookings for the same car.
+- Display a friendly message if the API returns a booking conflict (HTTP 409).
+- View cars that are currently unavailable because of active bookings.
+- Delete bookings with a confirmation message.
+
+### Locations
+
+- View all rental branches using cards.
+- Search locations by branch name, city or county.
+- Open a separate page to see more information about each location.
+
+### Other Features
+
+- Shared state service to keep the sidebar information updated when cars or bookings change.
+- Reusable components to avoid repeating the same code.
+- Loading indicators, empty states and friendly error messages.
+- Custom 404 page for pages that cannot be found.
+- Responsive design using Bootstrap 5.
+
+Some of the reusable components include `NavMenu`, `SearchBox`, `ConfirmDeleteModal`, `DashboardCard`, `AppAlert`, `LoadingSpinner`, `CarForm`, `BookingForm` and `LocationCard`.
+
+## Technologies Used
+
+- Blazor Web App
+- .NET 10
+- C#
+- Bootstrap 5.3
+- Interactive Server render mode
+- REST APIs
+- HttpClient and dependency injection
+- Data Annotations and EditForm for form validation
+- Git and GitHub
+
+## APIs Used
+
+The application uses three REST APIs from egolance.com:
+
+| Resource | Endpoint | Operations |
+|---|---|---|
+| Cars | `https://egolance.com/api/cars` | GET, GET by ID, POST, PUT, DELETE |
+| Bookings | `https://egolance.com/api/bookings` | GET, GET by ID, POST, DELETE |
+| Locations | `https://egolance.com/api/locations` | GET, GET by ID |
+
+## How to Run the Project
+
+### Requirements
+
+Before running the application, make sure you have:
+
+- Visual Studio with the **ASP.NET and web development** workload.
+- **.NET 10 SDK** installed.
+- An internet connection to access the APIs and Bootstrap.
+
+### Installation
+
+1. Clone the GitHub repository:
+
+```bash
+git clone <repository-url>
+```
+
+2. Open `DriveNow.sln` in Visual Studio.
+
+3. Press **F5** or click the green HTTPS run button.
+
+4. The application should open in your browser. The default address is usually `https://localhost:7045`, but this can be different depending on the project settings.
+
+5. Log in using one of the demo accounts below.
+
+You can also run the project from the terminal:
+
+```bash
+dotnet run --project DriveNow
+```
+
+### Demo Accounts
+
+| Role | Username | Password |
+|---|---|---|
+| Admin | `admin` | `Admin123!` |
+| Staff | `staff` | `Staff123!` |
+
+The user accounts are hard-coded, as allowed by the assignment requirements.
+
+## Screenshots
+
+The following screenshots show the main pages and features of the application:
+
+- Login page
+- Login form validation
+- Dashboard
+- Cars page with search and filters
+- Car form validation
+- Delete confirmation
+- Bookings page
+- Booking conflict message
+- Locations page
+- Location details
+- Mobile view
+- Custom 404 page
+
+## Project Structure
+
+```text
+DriveNow/
+├── Components/
+│   ├── Layout/     MainLayout, LoginLayout, NavMenu
+│   ├── Pages/      Home, Login, Cars, Bookings,
+│   │               Locations, LocationDetails, NotFound
+│   ├── Shared/     SearchBox, ConfirmDeleteModal,
+│   │               DashboardCard, AppAlert, LoadingSpinner,
+│   │               CarForm, BookingForm, LocationCard
+│   ├── App.razor
+│   ├── Routes.razor
+│   └── _Imports.razor
+├── Models/         Car, Booking, Location
+├── Services/       CarService, BookingService, LocationService,
+│                   AuthService, CustomAuthStateProvider,
+│                   AppState, ApiResult
+└── Program.cs
+```
+
+## Some Development Decisions
+
+During development, I made a few decisions to keep the application organised and easier to maintain.
+
+- **Service layer:** I created a separate service for each API. This means the pages don't communicate directly with HttpClient, making the code easier to organise and manage.
+
+- **Active bookings:** I decided that a booking is considered active if its end date is today or a future date. This includes both upcoming bookings and bookings that are currently in progress.
+
+- **Booking conflicts:** The booking form checks if a car already has another booking during the selected dates. The API also checks this and can return HTTP 409 if there is a conflict.
+
+- **Location model:** I created the Location model based on the actual API response, which uses `branchName`, `city` and `county`.
+
+- **Search and filters:** I implemented search and filtering directly in the application after loading the data from the APIs. This keeps things simple for the amount of data used in this project.
+
+- **Shared state:** I used a scoped `AppState` service to update information in the sidebar whenever a car or booking is changed.
+
+## Known Limitations
+
+There are a few limitations in the current version of the application:
+
+- User accounts are hard-coded. In a real application, users and passwords would be stored securely in a database.
+- Admin and Staff permissions are handled in the application interface. The external APIs do not have their own role restrictions.
+- Search and filtering are done in the browser, which might not be the best solution for very large amounts of data.
+- Bootstrap is loaded from a CDN, so an internet connection is required.
+
+## Author
+
+**Luara Froes**
+
+Student ID: 78337
+
+Dorset College Dublin
+
+Full Stack Development 1 – CA3
