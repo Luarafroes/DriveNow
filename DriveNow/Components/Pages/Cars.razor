@@ -6,12 +6,29 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="h3 mb-0">Cars</h1>
-    <button class="btn btn-outline-primary btn-sm" @onclick="LoadAsync" disabled="@isLoading">
-        🔄 Refresh
-    </button>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-primary btn-sm" @onclick="LoadAsync" disabled="@(isLoading || isSaving)">
+            🔄 Refresh
+        </button>
+        <button class="btn btn-primary btn-sm" @onclick="StartAdd" disabled="@isSaving">
+            ➕ Add car
+        </button>
+    </div>
 </div>
 
 <AppAlert Message="@errorMessage" Type="danger" />
+<AppAlert Message="@successMessage" Type="success" Dismissible="true" OnDismiss="DismissSuccess" />
+
+@if (showForm)
+{
+    <CarForm @key="formModel.Id"
+             Title="@(isEditing ? "Edit car" : "Add a new car")"
+             Model="formModel"
+             IsBusy="isSaving"
+             ErrorMessage="@formError"
+             OnSubmit="SaveAsync"
+             OnCancel="CancelForm" />
+}
 
 @if (isLoading)
 {
@@ -62,6 +79,7 @@ else
                         <th>Fuel</th>
                         <th class="text-end">Daily rate</th>
                         <th>Status</th>
+                        <th class="text-end">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -84,6 +102,12 @@ else
                                     <span class="badge bg-danger">Unavailable</span>
                                 }
                             </td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-primary" @onclick="() => StartEdit(car)"
+                                        disabled="@isSaving">
+                                    ✏️ Edit
+                                </button>
+                            </td>
                         </tr>
                     }
                 </tbody>
@@ -96,11 +120,18 @@ else
     private List<Car> cars = new();
     private bool isLoading = true;
     private string? errorMessage;
+    private string? successMessage;
 
     private string searchText = string.Empty;
     private string availabilityFilter = "all";
 
-    // Recalculated every time the page renders, so it always reflects the current search and filter
+    // Form state
+    private bool showForm;
+    private bool isEditing;
+    private bool isSaving;
+    private string? formError;
+    private Car formModel = new();
+
     private List<Car> FilteredCars =>
         cars.Where(c => MatchesSearch(c) && MatchesAvailability(c)).ToList();
 
@@ -127,6 +158,69 @@ else
 
         isLoading = false;
     }
+
+    private void StartAdd()
+    {
+        formModel = new Car();
+        isEditing = false;
+        formError = null;
+        successMessage = null;
+        showForm = true;
+    }
+
+    private void StartEdit(Car car)
+    {
+        // Edit a COPY, so the table doesn't change until the save succeeds
+        formModel = new Car
+        {
+            Id = car.Id,
+            RegistrationNumber = car.RegistrationNumber,
+            Make = car.Make,
+            Model = car.Model,
+            Year = car.Year,
+            DailyRate = car.DailyRate,
+            Available = car.Available,
+            FuelType = car.FuelType
+        };
+        isEditing = true;
+        formError = null;
+        successMessage = null;
+        showForm = true;
+    }
+
+    private void CancelForm()
+    {
+        showForm = false;
+        formError = null;
+    }
+
+    private async Task SaveAsync(Car car)
+    {
+        isSaving = true;
+        formError = null;
+
+        ApiResult result;
+        if (isEditing)
+            result = await CarService.UpdateAsync(car);
+        else
+            result = await CarService.CreateAsync(car);
+
+        if (result.Success)
+        {
+            successMessage = isEditing ? "Car updated successfully." : "Car added successfully.";
+            showForm = false;
+            isSaving = false;
+            await LoadAsync();
+        }
+        else
+        {
+            // Keep the form open so the user can fix the problem (e.g. duplicate registration)
+            formError = result.ErrorMessage;
+            isSaving = false;
+        }
+    }
+
+    private void DismissSuccess() => successMessage = null;
 
     private bool MatchesSearch(Car car)
     {

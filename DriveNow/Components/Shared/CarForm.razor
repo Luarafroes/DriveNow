@@ -1,0 +1,93 @@
+﻿<div class="modal-backdrop fade show"></div>
+<div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+
+            <EditForm Model="Model" OnValidSubmit="Submit">
+                <DataAnnotationsValidator />
+
+                <div class="modal-header">
+                    <h5 class="modal-title">@Title</h5>
+                    <button type="button" class="btn-close" aria-label="Close"
+                            @onclick="OnCancel" disabled="@IsBusy"></button>
+                </div>
+
+                <div class="modal-body">
+                    <AppAlert Message="@ErrorMessage" Type="danger" />
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Registration number</label>
+                            <InputText class="form-control" @bind-Value="Model.RegistrationNumber" />
+                            <ValidationMessage For="() => Model.RegistrationNumber" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Make</label>
+                            <InputText class="form-control" @bind-Value="Model.Make" />
+                            <ValidationMessage For="() => Model.Make" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Model</label>
+                            <InputText class="form-control" @bind-Value="Model.Model" />
+                            <ValidationMessage For="() => Model.Model" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Year</label>
+                            <InputNumber class="form-control" @bind-Value="Model.Year" />
+                            <ValidationMessage For="() => Model.Year" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Daily rate (€)</label>
+                            <InputNumber class="form-control" @bind-Value="Model.DailyRate" />
+                            <ValidationMessage For="() => Model.DailyRate" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Fuel type</label>
+                            <InputText class="form-control" list="fuelTypeOptions" @bind-Value="Model.FuelType" />
+                            <datalist id="fuelTypeOptions">
+                                <option value="Petrol" />
+                                <option value="Diesel" />
+                                <option value="Electric" />
+                                <option value="Hybrid" />
+                            </datalist>
+                            <ValidationMessage For="() => Model.FuelType" />
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check">
+                                <InputCheckbox class="form-check-input" id="carAvailable" @bind-Value="Model.Available" />
+                                <label class="form-check-label" for="carAvailable">Available</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="OnCancel" disabled="@IsBusy">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary" disabled="@IsBusy">
+                        @(IsBusy ? "Saving..." : "Save car")
+                    </button>
+                </div>
+            </EditForm>
+
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Car Model { get; set; } = new();
+    [Parameter] public string Title { get; set; } = "Car";
+    [Parameter] public bool IsBusy { get; set; }
+    [Parameter] public string? ErrorMessage { get; set; }
+    [Parameter] public EventCallback<Car> OnSubmit { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private Task Submit() => OnSubmit.InvokeAsync(Model);
+}
