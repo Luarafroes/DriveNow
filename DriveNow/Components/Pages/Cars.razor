@@ -267,3 +267,37 @@ else
         showDeleteModal = false;
         carToDelete = null;
         isDeleting = false;
+
+        if (result.Success)
+        {
+            successMessage = $"{name} was deleted.";
+            await LoadAsync();
+        }
+        else
+        {
+            // e.g. the car has active bookings: the service gives a friendly message
+            errorMessage = result.ErrorMessage;
+        }
+    }
+
+    private void DismissSuccess() => successMessage = null;
+
+    private bool MatchesSearch(Car car)
+    {
+        var term = searchText.Trim();
+        if (term.Length == 0)
+            return true;
+
+        return car.RegistrationNumber.Contains(term, StringComparison.OrdinalIgnoreCase)
+            || car.Make.Contains(term, StringComparison.OrdinalIgnoreCase)
+            || car.Model.Contains(term, StringComparison.OrdinalIgnoreCase)
+            || car.FuelType.Contains(term, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private bool MatchesAvailability(Car car) => availabilityFilter switch
+    {
+        "available" => car.Available,
+        "unavailable" => !car.Available,
+        _ => true
+    };
+}
