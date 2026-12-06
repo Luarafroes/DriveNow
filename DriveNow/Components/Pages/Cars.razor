@@ -115,10 +115,13 @@ else
                                         disabled="@(isSaving || isDeleting)">
                                     ✏️ Edit
                                 </button>
-                                <button class="btn btn-sm btn-outline-danger" @onclick="() => StartDelete(car)"
-                                        disabled="@(isSaving || isDeleting)">
-                                    🗑️ Delete
-                                </button>
+                                                                @if (isAdmin)
+                                {
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => StartDelete(car)"
+                                            disabled="@(isSaving || isDeleting)">
+                                        🗑️ Delete
+                                    </button>
+                                }
                             </td>
                         </tr>
                     }
@@ -156,8 +159,17 @@ else
         ? string.Empty
         : $"Are you sure you want to delete {carToDelete.Make} {carToDelete.Model} ({carToDelete.RegistrationNumber})? This cannot be undone.";
 
+       [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private bool isAdmin;
+
     protected override async Task OnInitializedAsync()
     {
+        if (AuthState is not null)
+        {
+            var state = await AuthState;
+            isAdmin = state.User.IsInRole("Admin");
+        }
+
         await LoadAsync();
     }
 
@@ -258,6 +270,14 @@ else
 
     private async Task ConfirmDeleteAsync()
     {
+                if (!isAdmin)
+        {
+            showDeleteModal = false;
+            carToDelete = null;
+            errorMessage = "Only administrators can delete cars.";
+            return;
+        }
+
         if (carToDelete is null)
             return;
 

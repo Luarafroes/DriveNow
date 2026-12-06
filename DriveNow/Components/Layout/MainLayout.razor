@@ -13,14 +13,25 @@
             <header class="bg-light border-bottom px-4 py-2 d-flex justify-content-end align-items-center">
                 <AuthorizeView>
                     <Authorized>
-                        <span class="me-3">Hello, @context.User.Identity?.Name</span>
+                        <span class="me-2">Hello, @context.User.Identity?.Name</span>
+                        <span class="badge bg-secondary me-3">@(context.User.IsInRole("Admin") ? "Admin" : "Staff")</span>
                         <button class="btn btn-outline-secondary btn-sm" @onclick="Logout">Logout</button>
                     </Authorized>
                 </AuthorizeView>
             </header>
 
             <main class="flex-grow-1 p-4">
-                @Body
+                <ErrorBoundary @ref="errorBoundary">
+                    <ChildContent>
+                        @Body
+                    </ChildContent>
+                    <ErrorContent>
+                        <div class="alert alert-danger">
+                            Something went wrong on this page. You can go back to the
+                            <a href="">dashboard</a> and try again.
+                        </div>
+                    </ErrorContent>
+                </ErrorBoundary>
             </main>
         </div>
 
@@ -28,6 +39,14 @@
 </div>
 
 @code {
+    private ErrorBoundary? errorBoundary;
+
+    // When the user navigates to another page, clear any previous error
+    protected override void OnParametersSet()
+    {
+        errorBoundary?.Recover();
+    }
+
     private async Task Logout()
     {
         await AuthService.LogoutAsync();
