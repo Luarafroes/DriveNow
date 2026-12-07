@@ -137,41 +137,41 @@ The following screenshots show the main pages and features of the DriveNow appli
 
 ### Login
 
-![Login Page](Screenshots/LoginPage.png)
+![Login Page](DriveNow/Screenshots/LoginPage.png)
 
 ### Dashboard
 
-![Dashboard](Screenshots/Dashboard%20(2).png)
+![Dashboard](DriveNow/Screenshots/Dashboard%20(2).png)
 
 ### Vehicle Management
 
 The vehicle inventory page allows staff to view, search and filter cars. Admin users can also add, edit and delete vehicles.
 
-![Vehicle Inventory](Screenshots/Vehicle%20Inventory.png)
+![Vehicle Inventory](DriveNow/Screenshots/Vehicle%20Inventory.png)
 
-![Add New Vehicle](Screenshots/AddNewVehicle.png)
+![Add New Vehicle](DriveNow/Screenshots/AddNewVehicle.png)
 
-![Vehicle Details](Screenshots/VehicleDetails.png)
+![Vehicle Details](DriveNow/Screenshots/VehicleDetails.png)
 
 ### Booking Management
 
 Staff can create bookings, view booking information and manage existing reservations.
 
-![Bookings](Screenshots/Bookings.png)
+![Bookings](DriveNow/Screenshots/Bookings.png)
 
-![Create New Booking](Screenshots/CreateNewBooking.png)
+![Create New Booking](DriveNow/Screenshots/CreateNewBooking.png)
 
 ### Location Management
 
 Users can view all rental branches and open an individual location to see more information.
 
-![Locations](Screenshots/Locations.png)
+![Locations](DriveNow/Screenshots/Locations.png)
 
-![Location Details](Screenshots/LocationDetails.png)
+![Location Details](DriveNow/Screenshots/LocationDetails.png)
 
 ### Error Page
 
-![404 Not Found](Screenshots/404.png)
+![404 Not Found](DriveNow/Screenshots/404.png)
 
 ## Project Structure
 
