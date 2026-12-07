@@ -46,6 +46,7 @@ The application works as a front end and gets its information from three REST AP
 ### Bookings
 
 - View all bookings and their current status (Upcoming, In Progress or Finished).
+- Search bookings by customer, vehicle or registration.
 - Display booking duration and estimated cost.
 - Create new bookings by entering the customer's name and booking dates.
 - Prevent overlapping bookings for the same car.
@@ -80,6 +81,7 @@ Some of the reusable components include `NavMenu`, `SearchBox`, `ConfirmDeleteMo
 - HttpClient and dependency injection
 - Data Annotations and EditForm for form validation
 - Git and GitHub
+- GitHub Actions for automated building and publishing
 
 ## APIs Used
 
@@ -172,6 +174,47 @@ The output folder should contain the main application DLL, configuration files, 
 
 This allows the Release version to be checked locally before any future deployment.
 
+## GitHub Actions – Automated Build and Publishing
+
+DriveNow uses GitHub Actions to automate the Release build and publishing process.
+
+A workflow is configured in the repository to run when changes are pushed to the `main` or `master` branch, and when pull requests target those branches.
+
+The workflow performs the following steps:
+
+1. Checks out the GitHub repository.
+2. Sets up the .NET 10 SDK.
+3. Restores project dependencies.
+4. Builds the application in Release mode.
+5. Publishes the application.
+6. Uploads the published files as a downloadable GitHub Actions artifact.
+
+### Workflow Location
+
+The workflow file is stored in:
+
+```text
+.github/
+└── workflows/
+    └── dotnet.yml
+```
+
+### Viewing the Workflow
+
+To check the automated build:
+
+1. Open the DriveNow repository on GitHub.
+2. Select the **Actions** tab.
+3. Open the latest workflow run.
+4. Check whether the build and publishing steps completed successfully.
+5. Download the `DriveNow-Release` artifact to access the published application files.
+
+The workflow also supports manual execution through the GitHub Actions interface.
+
+This provides an automated way to check that the application builds and can be packaged correctly.
+
+The workflow prepares the application for a future deployment, but does not deploy it to a public hosting service.
+
 ## Security Considerations
 
 Some security considerations were taken into account during development:
@@ -196,7 +239,7 @@ The example setting is illustrative; the application must be configured to read 
 
 ## Deployment
 
-The application was prepared for local execution and Release publishing. A full deployment to Microsoft Azure was not required for this project.
+The application was prepared for local execution and automated Release publishing using GitHub Actions. A full deployment to Microsoft Azure was not required for this project.
 
 The application could be hosted in the future using **Microsoft Azure App Service**.
 
@@ -208,9 +251,11 @@ The general deployment process would involve:
 4. Configuring production settings and environment variables.
 5. Testing the application after deployment.
 
+GitHub Actions could also be extended to automate the deployment process by connecting the workflow to Azure and configuring the required deployment credentials as GitHub Secrets.
+
 Before a production deployment, additional configuration would be required, including secure credential management, production authentication settings and appropriate access controls.
 
-Although the application was not deployed to a public hosting service, the local Release publishing process helps prepare it for a possible future deployment.
+Although the application was not deployed to a public hosting service, the local Release publishing and GitHub Actions workflow help prepare it for a possible future deployment.
 
 ## Screenshots
 
@@ -257,22 +302,28 @@ Users can view all rental branches and open an individual location to see more i
 ## Project Structure
 
 ```text
-DriveNow/
-├── Components/
-│   ├── Layout/     MainLayout, LoginLayout, NavMenu
-│   ├── Pages/      Home, Login, Cars, Bookings,
-│   │               Locations, LocationDetails, NotFound
-│   ├── Shared/     SearchBox, ConfirmDeleteModal,
-│   │               DashboardCard, AppAlert, LoadingSpinner,
-│   │               CarForm, BookingForm, LocationCard
-│   ├── App.razor
-│   ├── Routes.razor
-│   └── _Imports.razor
-├── Models/         Car, Booking, Location
-├── Services/       CarService, BookingService, LocationService,
-│                   AuthService, CustomAuthStateProvider,
-│                   AppState, ApiResult
-└── Program.cs
+DriveNow-Repository/
+├── .github/
+│   └── workflows/
+│       └── dotnet.yml
+├── DriveNow/
+│   ├── Components/
+│   │   ├── Layout/     MainLayout, LoginLayout, NavMenu
+│   │   ├── Pages/      Home, Login, Cars, Bookings,
+│   │   │               Locations, LocationDetails, NotFound
+│   │   ├── Shared/     SearchBox, ConfirmDeleteModal,
+│   │   │               DashboardCard, AppAlert, LoadingSpinner,
+│   │   │               CarForm, BookingForm, LocationCard
+│   │   ├── App.razor
+│   │   ├── Routes.razor
+│   │   └── _Imports.razor
+│   ├── Models/         Car, Booking, Location
+│   ├── Services/       CarService, BookingService, LocationService,
+│   │                   AuthService, CustomAuthStateProvider,
+│   │                   AppState, ApiResult
+│   └── Program.cs
+├── DriveNow.sln
+└── README.md
 ```
 
 ## Some Development Decisions
