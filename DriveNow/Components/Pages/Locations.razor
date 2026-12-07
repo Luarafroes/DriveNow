@@ -1,0 +1,219 @@
+﻿
+@page "/locations"
+@attribute [Authorize]
+
+@inject LocationService LocationService
+
+<PageTitle>Locations - DriveNow</PageTitle>
+
+<div class="drive-page">
+
+    @* Page Header *@
+    <div class="drive-page-header">
+        <div>
+            <span class="drive-eyebrow">BRANCH MANAGEMENT</span>
+            <h1>Locations</h1>
+            <p>View and manage your rental branches.</p>
+        </div>
+
+        <button class="btn locations-refresh-btn"
+                @onclick="LoadAsync"
+                disabled="@isLoading">
+            <i class="bi bi-arrow-clockwise"></i>
+            Refresh
+        </button>
+    </div>
+
+    <AppAlert Message="@errorMessage" Type="danger" />
+
+    @if (isLoading)
+    {
+        <div class="locations-loading">
+            <LoadingSpinner Text="Loading locations..." />
+        </div>
+    }
+    else
+    {
+        @* Statistics *@
+        <div class="locations-stats">
+
+            <div class="locations-stat-card">
+                <div class="locations-stat-icon">
+                    <i class="bi bi-geo-alt"></i>
+                </div>
+                <div>
+                    <span>Total locations</span>
+                    <h3>@locations.Count</h3>
+                    <small>Registered branches</small>
+                </div>
+            </div>
+
+            <div class="locations-stat-card">
+                <div class="locations-stat-icon county-icon">
+                    <i class="bi bi-map"></i>
+                </div>
+                <div>
+                    <span>Counties covered</span>
+                    <h3>@UniqueCountyCount</h3>
+                    <small>Different counties</small>
+                </div>
+            </div>
+
+        </div>
+
+        @* Locations Section *@
+        <div class="locations-section">
+
+            <div class="locations-section-header">
+                <div>
+                    <h4>All locations</h4>
+                    <p>Overview of your rental branches and their addresses.</p>
+                </div>
+
+                <span class="locations-count">
+                    @FilteredLocations.Count locations
+                </span>
+            </div>
+
+            @* Search *@
+            <div class="locations-search-section">
+
+                <div class="locations-search-box">
+                    <i class="bi bi-search"></i>
+
+                    <input type="text"
+                           placeholder="Search branch, city or county..."
+                           @bind="searchText"
+                           @bind:event="oninput" />
+
+                    @if (!string.IsNullOrWhiteSpace(searchText))
+                    {
+                        <button type="button"
+                                class="locations-search-clear"
+                                @onclick="ClearSearch">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    }
+                </div>
+
+                <span class="locations-search-results">
+                    Showing @FilteredLocations.Count of @locations.Count locations
+                </span>
+
+            </div>
+
+            @* Location Cards *@
+            @if (locations.Count == 0)
+            {
+                <div class="locations-empty-state">
+                    <div class="locations-empty-icon">
+                        <i class="bi bi-geo-alt"></i>
+                    </div>
+
+                    <h5>No locations found</h5>
+                    <p>There are currently no locations available.</p>
+                </div>
+            }
+            else if (FilteredLocations.Count == 0)
+            {
+                <div class="locations-empty-state">
+                    <div class="locations-empty-icon">
+                        <i class="bi bi-search"></i>
+                    </div>
+
+                    <h5>No matching locations</h5>
+                    <p>Try searching with a different branch, city or county.</p>
+
+                    <button class="btn locations-clear-btn"
+                            @onclick="ClearSearch">
+                        Clear search
+                    </button>
+                </div>
+            }
+            else
+            {
+                <div class="locations-grid">
+                    @foreach (var location in FilteredLocations)
+                    {
+                        <div @key="location.Id">
+                            <LocationCard Location="location" />
+                        </div>
+                    }
+                </div>
+            }
+
+        </div>
+    }
+</div>
+
+@code {
+    private List<Location> locations = new();
+
+    private bool isLoading = true;
+    private string? errorMessage;
+    private string searchText = string.Empty;
+
+    private List<Location> FilteredLocations
+    {
+        get
+        {
+            var term = searchText.Trim();
+
+            if (string.IsNullOrWhiteSpace(term))
+                return locations;
+
+            return locations.Where(l =>
+                (l.BranchName?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false)
+                || (l.City?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false)
+                || (l.County?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false)
+            ).ToList();
+        }
+    }
+
+    private int UniqueCountyCount =>
+        locations
+            .Where(l => !string.IsNullOrWhiteSpace(l.County))
+            .Select(l => l.County)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Count();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        try
+        {
+            var result = await LocationService.GetAllAsync();
+
+            if (result.Success)
+            {
+                locations = result.Data ?? new List<Location>();
+            }
+            else
+            {
+                locations = new List<Location>();
+                errorMessage = result.ErrorMessage;
+            }
+        }
+        catch
+        {
+            locations = new List<Location>();
+            errorMessage = "Something went wrong while loading locations.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ClearSearch()
+    {
+        searchText = string.Empty;
+    }
+}

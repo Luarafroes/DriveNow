@@ -8,7 +8,6 @@
 
 <div class="drive-page">
 
-    @* Page Header *@
     <div class="drive-page-header">
         <div>
             <span class="drive-eyebrow">FLEET MANAGEMENT</span>
@@ -39,7 +38,6 @@
               Dismissible="true"
               OnDismiss="DismissSuccess" />
 
-    @* Add / Edit Form *@
     @if (showForm)
     {
         <CarForm @key="formModel.Id"
@@ -51,7 +49,6 @@
                  OnCancel="CancelForm" />
     }
 
-    @* Delete Confirmation *@
     <ConfirmDeleteModal Show="showDeleteModal"
                         Title="Delete vehicle"
                         Message="@DeleteMessage"
@@ -286,6 +283,13 @@
                                     <td class="text-end">
                                         <div class="cars-actions">
 
+                                            <a href="@($"/cars/{car.Id}")"
+                                               class="btn cars-view-btn"
+                                               title="View vehicle details">
+                                                <i class="bi bi-eye"></i>
+                                                <span>View</span>
+                                            </a>
+
                                             <button class="btn cars-edit-btn"
                                                     title="Edit vehicle"
                                                     @onclick="() => StartEdit(car)"
@@ -398,7 +402,6 @@
 
     private void StartEdit(Car car)
     {
-        // Edit a copy so the table only changes after a successful save.
         formModel = new Car
         {
             Id = car.Id,

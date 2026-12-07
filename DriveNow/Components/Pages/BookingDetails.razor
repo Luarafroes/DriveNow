@@ -1,0 +1,222 @@
+﻿
+@page "/bookings/{Id:int}"
+@attribute [Authorize]
+@inject BookingService BookingService
+@inject CarService CarService
+
+<PageTitle>Booking Details - DriveNow</PageTitle>
+
+<div class="drive-page details-page">
+
+    <div class="details-back">
+        <a href="/bookings">
+            <i class="bi bi-arrow-left"></i>
+            Back to bookings
+        </a>
+    </div>
+
+    @if (isLoading)
+    {
+        <LoadingSpinner Text="Loading booking details..." />
+    }
+    else if (booking is null)
+    {
+        <div class="details-not-found">
+            <i class="bi bi-calendar-x"></i>
+            <h3>Booking not found</h3>
+            <p>@(errorMessage ?? "The requested booking could not be found.")</p>
+            <a href="/bookings" class="details-primary-button">Return to bookings</a>
+        </div>
+    }
+    else
+    {
+        var rentalDays = Math.Max(1, (booking.EndDate.Date - booking.StartDate.Date).Days);
+        var totalPrice = car is not null ? rentalDays * car.DailyRate : 0m;
+
+        <div class="details-heading">
+            <div>
+                <span class="drive-eyebrow">BOOKING INFORMATION</span>
+                <h1>Booking #@booking.Id</h1>
+                <p>Complete information about this reservation.</p>
+            </div>
+
+            <span class="details-status status-booking">
+                <span></span>
+                Booking record
+            </span>
+        </div>
+
+        <div class="details-grid">
+
+            <section class="details-main-card">
+
+                <div class="details-card-heading">
+                    <div>
+                        <h3>Customer information</h3>
+                        <p>Details of the person who made this booking.</p>
+                    </div>
+                    <i class="bi bi-person-circle"></i>
+                </div>
+
+                <div class="booking-customer">
+                    <div class="booking-customer-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+
+                    <div>
+                        <span>Customer name</span>
+                        <strong>@booking.CustomerName</strong>
+                    </div>
+                </div>
+
+                <div class="details-divider"></div>
+
+                <div class="details-card-heading">
+                    <div>
+                        <h3>Rental period</h3>
+                        <p>Scheduled collection and return dates.</p>
+                    </div>
+                    <i class="bi bi-calendar-week"></i>
+                </div>
+
+                <div class="booking-dates">
+
+                    <div class="booking-date-item">
+                        <span>Start date</span>
+                        <strong>@booking.StartDate.ToString("dd MMM yyyy")</strong>
+                        <small>Rental begins</small>
+                    </div>
+
+                    <div class="booking-date-arrow">
+                        <i class="bi bi-arrow-right"></i>
+                    </div>
+
+                    <div class="booking-date-item">
+                        <span>End date</span>
+                        <strong>@booking.EndDate.ToString("dd MMM yyyy")</strong>
+                        <small>Rental ends</small>
+                    </div>
+
+                </div>
+
+                <div class="booking-duration">
+                    <i class="bi bi-clock"></i>
+                    Rental duration:
+                    <strong>@rentalDays @(rentalDays == 1 ? "day" : "days")</strong>
+                </div>
+
+            </section>
+
+            <aside class="details-side-card">
+
+                <div class="details-card-heading">
+                    <div>
+                        <h3>Vehicle and price</h3>
+                        <p>Information about the reserved vehicle.</p>
+                    </div>
+                    <i class="bi bi-car-front"></i>
+                </div>
+
+                @if (car is not null)
+                {
+                    <div class="booking-car-summary">
+                        <div class="booking-car-icon">
+                            <i class="bi bi-car-front-fill"></i>
+                        </div>
+
+                        <div>
+                            <strong>@car.Make @car.Model</strong>
+                            <span>@car.RegistrationNumber</span>
+                        </div>
+                    </div>
+
+                    <div class="details-divider"></div>
+
+                    <div class="details-side-row">
+                        <span>Daily rate</span>
+                        <strong>€@car.DailyRate.ToString("N2")</strong>
+                    </div>
+
+                    <div class="details-side-row">
+                        <span>Rental days</span>
+                        <strong>@rentalDays</strong>
+                    </div>
+
+                    <div class="booking-total">
+                        <span>Estimated total</span>
+                        <strong>€@totalPrice.ToString("N2")</strong>
+                        <small>Based on the daily rental rate and booking dates.</small>
+                    </div>
+
+                    <a href="@($"/cars/{car.Id}")" class="details-secondary-button">
+                        <i class="bi bi-eye"></i>
+                        View car details
+                    </a>
+                }
+                else
+                {
+                    <p class="booking-car-missing">
+                        Vehicle information is currently unavailable.
+                    </p>
+                }
+
+                <div class="details-divider"></div>
+
+                <div class="details-side-row">
+                    <span>Booking reference</span>
+                    <strong>#@booking.Id</strong>
+                </div>
+
+            </aside>
+
+        </div>
+    }
+
+</div>
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Booking? booking;
+    private Car? car;
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+        booking = null;
+        car = null;
+
+        try
+        {
+            var bookingResult = await BookingService.GetAllAsync();
+
+            if (!bookingResult.Success || bookingResult.Data is null)
+            {
+                errorMessage = bookingResult.ErrorMessage ?? "Could not load bookings.";
+                return;
+            }
+
+            booking = bookingResult.Data.FirstOrDefault(b => b.Id == Id);
+
+            if (booking is null)
+            {
+                errorMessage = "The requested booking could not be found.";
+                return;
+            }
+
+            var carResult = await CarService.GetAllAsync();
+
+            if (carResult.Success && carResult.Data is not null)
+            {
+                car = carResult.Data.FirstOrDefault(c => c.Id == booking.CarId);
+            }
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

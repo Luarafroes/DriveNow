@@ -7,7 +7,6 @@
 
 <div class="drive-page">
 
-    @* Page Header *@
     <div class="drive-page-header">
         <div>
             <span class="drive-eyebrow">BOOKING MANAGEMENT</span>
@@ -72,7 +71,6 @@
         var completedCount = bookings.Count(b =>
             b.EndDate.Date < DateTime.Today);
 
-        // One entry per vehicle (a car can have more than one active booking)
         var unavailableVehicles = UnavailableNow
             .GroupBy(b => b.CarId)
             .Select(g => new
@@ -141,7 +139,7 @@
 
         </div>
 
-        @* Unavailable vehicles: one-line summary, list opens on demand *@
+        @* Unavailable vehicles *@
         @if (unavailableVehicles.Count > 0)
         {
             <div class="booking-warning-card mb-4">
@@ -199,8 +197,37 @@
                 </div>
 
                 <span class="booking-count">
-                    @bookings.Count reservations
+                    @FilteredBookings.Count reservations
                 </span>
+            </div>
+
+            @* Search and Filters - matching Cars page *@
+            <div class="cars-filter-section booking-filter-section">
+
+                <div class="cars-search">
+                    <div class="booking-search-input">
+                        <i class="bi bi-search"></i>
+
+                        <input type="text"
+                               placeholder="Search customer, vehicle or registration..."
+                               @bind="searchText"
+                               @bind:event="oninput" />
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(searchText))
+                {
+                    <button class="btn btn-light cars-clear-btn"
+                            @onclick="ClearSearch">
+                        <i class="bi bi-x-circle me-1"></i>
+                        Clear search
+                    </button>
+                }
+
+                <div class="cars-results-count">
+                    Showing <strong>@FilteredBookings.Count</strong> of @bookings.Count bookings
+                </div>
+
             </div>
 
             @if (bookings.Count == 0)
@@ -229,6 +256,23 @@
                     }
                 </div>
             }
+            else if (FilteredBookings.Count == 0)
+            {
+                <div class="booking-empty-state">
+                    <div class="booking-empty-icon">
+                        <i class="bi bi-search"></i>
+                    </div>
+
+                    <h5>No bookings found</h5>
+                    <p>Try changing your search to find a different customer or vehicle.</p>
+
+                    <button class="btn btn-outline-secondary"
+                            @onclick="ClearSearch">
+                        <i class="bi bi-x-circle me-1"></i>
+                        Clear search
+                    </button>
+                </div>
+            }
             else
             {
                 <div class="table-responsive">
@@ -247,7 +291,7 @@
                         </thead>
 
                         <tbody>
-                            @foreach (var booking in bookings)
+                            @foreach (var booking in FilteredBookings)
                             {
                                 var status = StatusOf(booking);
                                 var days = (booking.EndDate.Date - booking.StartDate.Date).Days;
@@ -297,13 +341,24 @@
                                     </td>
 
                                     <td class="text-end">
-                                        <button class="btn btn-sm booking-delete-btn"
-                                                title="Delete booking"
-                                                @onclick="() => StartDelete(booking)"
-                                                disabled="@(isSaving || isDeleting)">
-                                            <i class="bi bi-trash3 me-1"></i>
-                                            Delete
-                                        </button>
+                                        <div class="booking-actions">
+
+                                            <a href="@($"/bookings/{booking.Id}")"
+                                               class="btn booking-view-btn"
+                                               title="View booking details">
+                                                <i class="bi bi-eye"></i>
+                                                <span>View</span>
+                                            </a>
+
+                                            <button class="btn btn-sm booking-delete-btn"
+                                                    title="Delete booking"
+                                                    @onclick="() => StartDelete(booking)"
+                                                    disabled="@(isSaving || isDeleting)">
+                                                <i class="bi bi-trash3 me-1"></i>
+                                                Delete
+                                            </button>
+
+                                        </div>
                                     </td>
                                 </tr>
                             }
@@ -312,8 +367,9 @@
                 </div>
             }
 
-            <div class="booking-table-footer">
-                Showing @bookings.Count booking(s)
+            <div class="booking-table-footer d-flex justify-content-between align-items-center">
+                <span>Booking overview</span>
+                <span>Displaying @FilteredBookings.Count of @bookings.Count booking(s)</span>
             </div>
 
         </div>
@@ -323,12 +379,18 @@
 @code {
     private List<Booking> bookings = new();
     private List<Car> cars = new();
+
     private bool isLoading = true;
     private string? errorMessage;
     private string? successMessage;
 
-    // Unavailable-vehicles panel (collapsed by default)
     private bool showUnavailable;
+
+    // Search state
+    private string searchText = string.Empty;
+
+    private List<Booking> FilteredBookings =>
+        bookings.Where(MatchesSearch).ToList();
 
     // Form state
     private bool showForm;
@@ -386,6 +448,30 @@
         errorMessage = errors.Count > 0 ? string.Join(" ", errors) : null;
 
         isLoading = false;
+    }
+
+    // Search methods
+    private bool MatchesSearch(Booking booking)
+    {
+        if (string.IsNullOrWhiteSpace(searchText))
+            return true;
+
+        var term = searchText.Trim();
+        var car = CarFor(booking);
+
+        return booking.CustomerName.Contains(
+                   term, StringComparison.OrdinalIgnoreCase)
+            || (car?.Make.Contains(
+                   term, StringComparison.OrdinalIgnoreCase) ?? false)
+            || (car?.Model.Contains(
+                   term, StringComparison.OrdinalIgnoreCase) ?? false)
+            || (car?.RegistrationNumber.Contains(
+                   term, StringComparison.OrdinalIgnoreCase) ?? false);
+    }
+
+    private void ClearSearch()
+    {
+        searchText = string.Empty;
     }
 
     private void ToggleUnavailable() => showUnavailable = !showUnavailable;

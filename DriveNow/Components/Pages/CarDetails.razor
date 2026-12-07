@@ -1,0 +1,170 @@
+﻿
+@page "/cars/{Id:int}"
+@attribute [Authorize]
+@inject CarService CarService
+
+<PageTitle>@(car is null ? "Car Details" : $"{car.Make} {car.Model}") - DriveNow</PageTitle>
+
+<div class="drive-page details-page">
+
+    <div class="details-back">
+        <a href="/cars">
+            <i class="bi bi-arrow-left"></i>
+            Back to cars
+        </a>
+    </div>
+
+    @if (isLoading)
+    {
+        <LoadingSpinner Text="Loading car details..." />
+    }
+    else if (car is null)
+    {
+        <div class="details-not-found">
+            <i class="bi bi-car-front"></i>
+            <h3>Car not found</h3>
+            <p>@(errorMessage ?? "The requested car could not be found.")</p>
+            <a href="/cars" class="details-primary-button">Return to cars</a>
+        </div>
+    }
+    else
+    {
+        <div class="details-heading">
+            <div>
+                <span class="drive-eyebrow">VEHICLE INFORMATION</span>
+                <h1>@car.Make @car.Model</h1>
+                <p>Vehicle registration: @car.RegistrationNumber</p>
+            </div>
+
+            <span class="details-status @(car.Available ? "status-available" : "status-unavailable")">
+                <span></span>
+                @(car.Available ? "Available" : "Unavailable")
+            </span>
+        </div>
+
+        <div class="details-grid">
+
+            <section class="details-main-card">
+                <div class="details-card-heading">
+                    <div>
+                        <h3>Vehicle details</h3>
+                        <p>Full information about this vehicle.</p>
+                    </div>
+                    <i class="bi bi-car-front-fill"></i>
+                </div>
+
+                <div class="vehicle-visual">
+                    <i class="bi bi-car-front-fill"></i>
+                    <span>@car.Make @car.Model</span>
+                </div>
+
+                <div class="details-information-grid">
+
+                    <div class="details-information-item">
+                        <span>Make</span>
+                        <strong>@car.Make</strong>
+                    </div>
+
+                    <div class="details-information-item">
+                        <span>Model</span>
+                        <strong>@car.Model</strong>
+                    </div>
+
+                    <div class="details-information-item">
+                        <span>Registration number</span>
+                        <strong>@car.RegistrationNumber</strong>
+                    </div>
+
+                    <div class="details-information-item">
+                        <span>Year</span>
+                        <strong>@car.Year</strong>
+                    </div>
+
+                    <div class="details-information-item">
+                        <span>Fuel type</span>
+                        <strong>@car.FuelType</strong>
+                    </div>
+
+                    <div class="details-information-item">
+                        <span>Vehicle ID</span>
+                        <strong>#@car.Id</strong>
+                    </div>
+
+                </div>
+            </section>
+
+            <aside class="details-side-card">
+
+                <div class="details-card-heading">
+                    <div>
+                        <h3>Rental information</h3>
+                        <p>Vehicle pricing and availability.</p>
+                    </div>
+                    <i class="bi bi-receipt"></i>
+                </div>
+
+                <div class="vehicle-price">
+                    <span>Daily rental rate</span>
+                    <strong>€@car.DailyRate.ToString("N2")</strong>
+                    <small>per day</small>
+                </div>
+
+                <div class="details-divider"></div>
+
+                <div class="details-side-row">
+                    <span>Availability</span>
+                    <strong>@(car.Available ? "Available" : "Unavailable")</strong>
+                </div>
+
+                <div class="details-side-row">
+                    <span>Registration</span>
+                    <strong>@car.RegistrationNumber</strong>
+                </div>
+
+                <a href="/bookings" class="details-secondary-button">
+                    <i class="bi bi-calendar-check"></i>
+                    View bookings
+                </a>
+
+            </aside>
+
+        </div>
+    }
+
+</div>
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Car? car;
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+        car = null;
+
+        try
+        {
+            var result = await CarService.GetAllAsync();
+
+            if (result.Success && result.Data is not null)
+            {
+                car = result.Data.FirstOrDefault(c => c.Id == Id);
+
+                if (car is null)
+                    errorMessage = "The requested car could not be found.";
+            }
+            else
+            {
+                errorMessage = result.ErrorMessage ?? "Could not load cars.";
+            }
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}
