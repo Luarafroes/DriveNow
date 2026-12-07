@@ -1,0 +1,46 @@
+
+name: DriveNow - Build and Publish
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and Publish DriveNow
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore ./DriveNow/DriveNow.csproj
+
+      - name: Build application
+        run: dotnet build ./DriveNow/DriveNow.csproj -c Release --no-restore
+
+      - name: Publish application
+        run: dotnet publish ./DriveNow/DriveNow.csproj -c Release --no-build -o ./publish
+
+      - name: Upload published application
+        uses: actions/upload-artifact@v4
+        with:
+          name: DriveNow-Release
+          path: ./publish/
+          retention-days: 7
