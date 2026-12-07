@@ -1,4 +1,5 @@
-﻿@page "/"
+﻿
+@page "/"
 @attribute [Authorize]
 @inject CarService CarService
 @inject BookingService BookingService
@@ -6,36 +7,378 @@
 
 <PageTitle>Dashboard - DriveNow</PageTitle>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h3 mb-0">Dashboard</h1>
-    <button class="btn btn-outline-primary btn-sm" @onclick="LoadAsync" disabled="@isLoading">
-        🔄 Refresh
-    </button>
-</div>
+<div class="drive-page dashboard-page">
 
-<AppAlert Message="@errorMessage" Type="danger" />
+    @* Dashboard Header *@
+    <div class="dashboard-welcome">
+        <div>
+            <span class="drive-eyebrow">OVERVIEW</span>
+            <h1>Dashboard</h1>
+            <p>Welcome to DriveNow. Here's what's happening with your rental business.</p>
+            <span class="dashboard-date">
+                <i class="bi bi-calendar3 me-1"></i>
+                @DateTime.Today.ToString("dddd, dd MMMM yyyy")
+            </span>
+        </div>
 
-@if (isLoading)
-{
-    <LoadingSpinner Text="Loading dashboard..." />
-}
-else
-{
-    <div class="row g-3">
-        <div class="col-12 col-sm-6 col-xl-3">
-            <DashboardCard Title="Total Cars" Value="@Show(totalCars)" Icon="🚘" Color="bg-primary" />
-        </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <DashboardCard Title="Available Cars" Value="@Show(availableCars)" Icon="✅" Color="bg-success" />
-        </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <DashboardCard Title="Active Bookings" Value="@Show(activeBookings)" Icon="📅" Color="bg-warning text-dark" />
-        </div>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <DashboardCard Title="Total Locations" Value="@Show(totalLocations)" Icon="📍" Color="bg-info text-dark" />
-        </div>
+        <button class="btn btn-outline-secondary dashboard-refresh"
+                @onclick="LoadAsync"
+                disabled="@isLoading">
+            <i class="bi bi-arrow-clockwise me-1"></i>
+            Refresh data
+        </button>
     </div>
-}
+
+    <AppAlert Message="@errorMessage" Type="danger" />
+
+    @if (isLoading)
+    {
+        <LoadingSpinner Text="Loading your dashboard..." />
+    }
+    else
+    {
+        @* Main Statistics *@
+        <div class="dashboard-section-heading">
+            <div>
+                <h4>Business overview</h4>
+                <p>A quick overview of your rental operations.</p>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="booking-stat-card dashboard-stat-card">
+                    <div class="booking-stat-icon blue">
+                        <i class="bi bi-car-front"></i>
+                    </div>
+                    <div>
+                        <span>Total vehicles</span>
+                        <h3>@Show(totalCars)</h3>
+                        <small>Registered in your fleet</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="booking-stat-card dashboard-stat-card">
+                    <div class="booking-stat-icon green">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <div>
+                        <span>Available vehicles</span>
+                        <h3>@Show(availableCars)</h3>
+                        <small>Ready for rental</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="booking-stat-card dashboard-stat-card">
+                    <div class="booking-stat-icon orange">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <div>
+                        <span>Active bookings</span>
+                        <h3>@Show(activeBookings)</h3>
+                        <small>Currently in progress</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="booking-stat-card dashboard-stat-card">
+                    <div class="booking-stat-icon purple">
+                        <i class="bi bi-geo-alt"></i>
+                    </div>
+                    <div>
+                        <span>Total locations</span>
+                        <h3>@Show(totalLocations)</h3>
+                        <small>Registered locations</small>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        @* Main Dashboard Content *@
+        <div class="row g-3 mb-4">
+
+            @* Fleet Overview *@
+            <div class="col-12 col-lg-5">
+                <div class="dashboard-panel h-100">
+
+                    <div class="dashboard-panel-header">
+                        <div>
+                            <h5>Fleet availability</h5>
+                            <p>Current vehicle availability status.</p>
+                        </div>
+                        <div class="dashboard-panel-icon">
+                            <i class="bi bi-speedometer2"></i>
+                        </div>
+                    </div>
+
+                    @if (totalCars is null)
+                    {
+                        <div class="dashboard-no-data">
+                            Fleet information is currently unavailable.
+                        </div>
+                    }
+                    else if (totalCars == 0)
+                    {
+                        <div class="dashboard-no-data">
+                            <i class="bi bi-car-front"></i>
+                            <p>No vehicles have been added yet.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="fleet-total">
+                            <div>
+                                <span>Total fleet size</span>
+                                <h2>@totalCars</h2>
+                            </div>
+                            <span class="fleet-total-label">Vehicles</span>
+                        </div>
+
+                        <div class="fleet-progress">
+                            <div class="fleet-progress-available"
+                                 style="width: @(FleetPercentage)%">
+                            </div>
+                        </div>
+
+                        <div class="fleet-legend">
+                            <div>
+                                <span class="legend-dot available-dot"></span>
+                                <span>Available</span>
+                                <strong>@Show(availableCars)</strong>
+                            </div>
+
+                            <div>
+                                <span class="legend-dot unavailable-dot"></span>
+                                <span>Unavailable</span>
+                                <strong>@Show(unavailableCars)</strong>
+                            </div>
+                        </div>
+
+                        <div class="fleet-availability-note">
+                            <i class="bi bi-info-circle me-1"></i>
+                            @FleetPercentage% of your fleet is currently available.
+                        </div>
+                    }
+
+                    <a href="/cars" class="dashboard-panel-link">
+                        Manage vehicles
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                </div>
+            </div>
+
+            @* Booking Overview *@
+            <div class="col-12 col-lg-7">
+                <div class="dashboard-panel h-100">
+
+                    <div class="dashboard-panel-header">
+                        <div>
+                            <h5>Booking overview</h5>
+                            <p>Summary of your current reservations.</p>
+                        </div>
+                        <div class="dashboard-panel-icon">
+                            <i class="bi bi-calendar2-week"></i>
+                        </div>
+                    </div>
+
+                    @if (totalBookings is null)
+                    {
+                        <div class="dashboard-no-data">
+                            Booking information is currently unavailable.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="booking-overview-grid">
+
+                            <div class="booking-overview-item">
+                                <div class="overview-icon green">
+                                    <i class="bi bi-play-circle"></i>
+                                </div>
+                                <div>
+                                    <span>Active</span>
+                                    <h3>@activeBookings</h3>
+                                </div>
+                            </div>
+
+                            <div class="booking-overview-item">
+                                <div class="overview-icon blue">
+                                    <i class="bi bi-calendar-event"></i>
+                                </div>
+                                <div>
+                                    <span>Upcoming</span>
+                                    <h3>@upcomingBookings</h3>
+                                </div>
+                            </div>
+
+                            <div class="booking-overview-item">
+                                <div class="overview-icon purple">
+                                    <i class="bi bi-check2-circle"></i>
+                                </div>
+                                <div>
+                                    <span>Completed</span>
+                                    <h3>@completedBookings</h3>
+                                </div>
+                            </div>
+
+                            <div class="booking-overview-item">
+                                <div class="overview-icon orange">
+                                    <i class="bi bi-collection"></i>
+                                </div>
+                                <div>
+                                    <span>Total</span>
+                                    <h3>@totalBookings</h3>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="booking-overview-footer">
+                            <span>All registered reservations</span>
+                            <strong>@totalBookings bookings</strong>
+                        </div>
+                    }
+
+                    <a href="/bookings" class="dashboard-panel-link">
+                        Manage bookings
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+
+        @* Recent Bookings *@
+        <div class="dashboard-panel dashboard-recent-panel">
+
+            <div class="dashboard-panel-header">
+                <div>
+                    <h5>Recent bookings</h5>
+                    <p>Your latest registered reservations.</p>
+                </div>
+
+                <a href="/bookings" class="dashboard-view-all">
+                    View all
+                    <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            @if (totalBookings is null)
+            {
+                <div class="dashboard-no-data">
+                    Recent booking information is unavailable.
+                </div>
+            }
+            else if (recentBookings.Count == 0)
+            {
+                <div class="dashboard-no-data">
+                    <i class="bi bi-calendar2-x"></i>
+                    <p>No bookings have been registered yet.</p>
+                    <a href="/bookings" class="btn btn-primary btn-sm">
+                        View bookings
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table dashboard-recent-table mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Vehicle</th>
+                                <th>Start date</th>
+                                <th>End date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var booking in recentBookings)
+                            {
+                                var status = StatusOf(booking);
+
+                                <tr @key="booking.Id">
+                                    <td>
+                                        <div class="booking-customer">
+                                            <div class="customer-avatar">
+                                                @(!string.IsNullOrWhiteSpace(booking.CustomerName)
+                                                    ? booking.CustomerName.Substring(0, 1).ToUpper()
+                                                    : "?")
+                                            </div>
+                                            <strong>@booking.CustomerName</strong>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <span class="dashboard-vehicle-name">
+                                            @CarName(booking.CarId)
+                                        </span>
+                                    </td>
+
+                                    <td>@booking.StartDate.ToString("dd MMM yyyy")</td>
+
+                                    <td>@booking.EndDate.ToString("dd MMM yyyy")</td>
+
+                                    <td>
+                                        <span class="booking-status @status.Css">
+                                            <span class="status-dot"></span>
+                                            @status.Text
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+        </div>
+
+        @* Quick Actions *@
+        <div class="dashboard-quick-actions mt-4">
+            <div>
+                <h5>Quick actions</h5>
+                <p>Quick access to your most-used management pages.</p>
+            </div>
+
+            <div class="dashboard-action-grid">
+
+                <a href="/cars" class="dashboard-action-card">
+                    <div class="quick-action-icon green">
+                        <i class="bi bi-car-front"></i>
+                    </div>
+                    <div>
+                        <strong>Manage vehicles</strong>
+                        <span>View and update your fleet</span>
+                    </div>
+                    <i class="bi bi-arrow-up-right action-arrow"></i>
+                </a>
+
+                <a href="/bookings" class="dashboard-action-card">
+                    <div class="quick-action-icon blue">
+                        <i class="bi bi-calendar-plus"></i>
+                    </div>
+                    <div>
+                        <strong>Manage bookings</strong>
+                        <span>View and create reservations</span>
+                    </div>
+                    <i class="bi bi-arrow-up-right action-arrow"></i>
+                </a>
+
+            </div>
+        </div>
+    }
+</div>
 
 @code {
     private bool isLoading = true;
@@ -43,8 +386,22 @@ else
 
     private int? totalCars;
     private int? availableCars;
+    private int? unavailableCars;
+
     private int? activeBookings;
+    private int? upcomingBookings;
+    private int? completedBookings;
+    private int? totalBookings;
+
     private int? totalLocations;
+
+    private List<Booking> recentBookings = new();
+    private List<Car> cars = new();
+
+    private int FleetPercentage =>
+        totalCars is > 0 && availableCars.HasValue
+            ? (int)Math.Round((double)availableCars.Value / totalCars.Value * 100)
+            : 0;
 
     protected override async Task OnInitializedAsync()
     {
@@ -56,32 +413,106 @@ else
         isLoading = true;
         errorMessage = null;
 
-        // Start all three API calls at once instead of one after another
         var carsTask = CarService.GetAllAsync();
         var bookingsTask = BookingService.GetAllAsync();
         var locationsTask = LocationService.GetAllAsync();
+
         await Task.WhenAll(carsTask, bookingsTask, locationsTask);
 
-        var cars = await carsTask;
-        var bookings = await bookingsTask;
-        var locations = await locationsTask;
+        var carsResult = await carsTask;
+        var bookingsResult = await bookingsTask;
+        var locationsResult = await locationsTask;
 
-        totalCars = cars.Success ? cars.Data!.Count : null;
-        availableCars = cars.Success ? cars.Data!.Count(c => c.Available) : null;
-        activeBookings = bookings.Success
-            ? bookings.Data!.Count(b => b.EndDate.Date >= DateTime.Today)
+        if (carsResult.Success)
+        {
+            cars = carsResult.Data!;
+
+            totalCars = cars.Count;
+            availableCars = cars.Count(c => c.Available);
+            unavailableCars = cars.Count(c => !c.Available);
+        }
+        else
+        {
+            cars = new List<Car>();
+            totalCars = null;
+            availableCars = null;
+            unavailableCars = null;
+        }
+
+        if (bookingsResult.Success)
+        {
+            var bookings = bookingsResult.Data!;
+
+            totalBookings = bookings.Count;
+
+            activeBookings = bookings.Count(b =>
+                b.StartDate.Date <= DateTime.Today &&
+                b.EndDate.Date >= DateTime.Today);
+
+            upcomingBookings = bookings.Count(b =>
+                b.StartDate.Date > DateTime.Today);
+
+            completedBookings = bookings.Count(b =>
+                b.EndDate.Date < DateTime.Today);
+
+            recentBookings = bookings
+                .OrderByDescending(b => b.StartDate)
+                .Take(5)
+                .ToList();
+        }
+        else
+        {
+            totalBookings = null;
+            activeBookings = null;
+            upcomingBookings = null;
+            completedBookings = null;
+            recentBookings = new List<Booking>();
+        }
+
+        totalLocations = locationsResult.Success
+            ? locationsResult.Data!.Count
             : null;
-        totalLocations = locations.Success ? locations.Data!.Count : null;
 
         var errors = new List<string>();
-        if (!cars.Success) errors.Add(cars.ErrorMessage!);
-        if (!bookings.Success) errors.Add(bookings.ErrorMessage!);
-        if (!locations.Success) errors.Add(locations.ErrorMessage!);
-        errorMessage = errors.Count > 0 ? string.Join(" ", errors) : null;
+
+        if (!carsResult.Success)
+            errors.Add(carsResult.ErrorMessage!);
+
+        if (!bookingsResult.Success)
+            errors.Add(bookingsResult.ErrorMessage!);
+
+        if (!locationsResult.Success)
+            errors.Add(locationsResult.ErrorMessage!);
+
+        errorMessage = errors.Count > 0
+            ? string.Join(" ", errors)
+            : null;
 
         isLoading = false;
     }
 
-    // Shows a dash instead of a number if that API failed
-    private static string Show(int? value) => value?.ToString() ?? "–";
+    private static string Show(int? value) =>
+        value?.ToString() ?? "–";
+
+    private string CarName(int carId)
+    {
+        var car = cars.FirstOrDefault(c => c.Id == carId);
+
+        return car is null
+            ? $"Car #{carId}"
+            : $"{car.Make} {car.Model}";
+    }
+
+    private static (string Text, string Css) StatusOf(Booking booking)
+    {
+        var today = DateTime.Today;
+
+        if (booking.EndDate.Date < today)
+            return ("Finished", "finished");
+
+        if (booking.StartDate.Date > today)
+            return ("Upcoming", "upcoming");
+
+        return ("In progress", "progress");
+    }
 }

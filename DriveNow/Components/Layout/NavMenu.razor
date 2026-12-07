@@ -1,52 +1,128 @@
-﻿@implements IDisposable
+﻿
+@implements IDisposable
 @inject AppState AppState
 @inject AuthenticationStateProvider AuthProvider
+@inject AuthService AuthService
+@inject NavigationManager Navigation
 
-<div class="p-3 border-bottom border-secondary">
-    <a class="text-white fs-4 text-decoration-none" href="">🚗 DriveNow</a>
+<div class="sidebar-navigation">
+
+    <AuthorizeView>
+        <Authorized Context="authContext">
+
+            @* Main navigation *@
+            <div class="sidebar-menu">
+
+                <div class="sidebar-section-label">
+                    WORKSPACE
+                </div>
+
+                <nav class="sidebar-nav">
+
+                    <NavLink class="sidebar-nav-link"
+                             href=""
+                             Match="NavLinkMatch.All">
+                        <i class="bi bi-grid-1x2-fill"></i>
+                        <span>Dashboard</span>
+                    </NavLink>
+
+                    <NavLink class="sidebar-nav-link"
+                             href="cars">
+                        <i class="bi bi-car-front-fill"></i>
+                        <span>Cars</span>
+
+                        @if (AppState.AvailableCars is not null)
+                        {
+                            <span class="sidebar-counter">
+                                @AppState.AvailableCars
+                            </span>
+                        }
+                    </NavLink>
+
+                    <NavLink class="sidebar-nav-link"
+                             href="bookings">
+                        <i class="bi bi-calendar2-check-fill"></i>
+                        <span>Bookings</span>
+
+                        @if (AppState.ActiveBookings is not null)
+                        {
+                            <span class="sidebar-counter booking-counter">
+                                @AppState.ActiveBookings
+                            </span>
+                        }
+                    </NavLink>
+
+                    <NavLink class="sidebar-nav-link"
+                             href="locations">
+                        <i class="bi bi-geo-alt-fill"></i>
+                        <span>Locations</span>
+                    </NavLink>
+
+                </nav>
+
+            </div>
+
+            @* Account section *@
+            <div class="sidebar-account">
+
+                <div class="sidebar-section-label">
+                    ACCOUNT
+                </div>
+
+                <div class="sidebar-profile">
+
+                    <div class="sidebar-profile-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+
+                    <div class="sidebar-profile-details">
+                        <strong title="@authContext.User.Identity?.Name">
+                            @authContext.User.Identity?.Name
+                        </strong>
+
+                        <span>
+                            <span class="sidebar-status-dot"></span>
+                            @(authContext.User.IsInRole("Admin") ? "Administrator" : "Staff")
+                        </span>
+                    </div>
+
+                </div>
+
+                <button class="sidebar-logout" @onclick="Logout">
+                    <i class="bi bi-box-arrow-left"></i>
+                    <span>Sign out</span>
+                </button>
+
+            </div>
+
+        </Authorized>
+    </AuthorizeView>
+
 </div>
-
-<AuthorizeView>
-    <Authorized>
-        <nav class="nav nav-pills flex-row flex-md-column flex-wrap p-2 gap-1">
-            <NavLink class="nav-link text-white" href="" Match="NavLinkMatch.All">📊 Dashboard</NavLink>
-
-            <NavLink class="nav-link text-white d-flex justify-content-between align-items-center" href="cars">
-                <span>🚘 Cars</span>
-                @if (AppState.AvailableCars is not null)
-                {
-                    <span class="badge bg-success" title="Available cars">@AppState.AvailableCars</span>
-                }
-            </NavLink>
-
-            <NavLink class="nav-link text-white d-flex justify-content-between align-items-center" href="bookings">
-                <span>📅 Bookings</span>
-                @if (AppState.ActiveBookings is not null)
-                {
-                    <span class="badge bg-warning text-dark" title="Active bookings">@AppState.ActiveBookings</span>
-                }
-            </NavLink>
-
-            <NavLink class="nav-link text-white" href="locations">📍 Locations</NavLink>
-        </nav>
-    </Authorized>
-</AuthorizeView>
 
 @code {
     protected override async Task OnInitializedAsync()
     {
         AppState.OnChange += HandleChange;
 
-        // Only fetch the numbers when someone is logged in
         var auth = await AuthProvider.GetAuthenticationStateAsync();
+
         if (auth.User.Identity?.IsAuthenticated == true)
         {
             await AppState.RefreshAsync();
         }
     }
 
-    // The event may fire from another component's code, so hop onto the UI thread
     private void HandleChange() => InvokeAsync(StateHasChanged);
 
-    public void Dispose() => AppState.OnChange -= HandleChange;
+    private async Task Logout()
+    {
+        await AuthService.LogoutAsync();
+        Navigation.NavigateTo("/login", forceLoad: true);
+    }
+
+    public void Dispose()
+    {
+        AppState.OnChange -= HandleChange;
+    }
 }

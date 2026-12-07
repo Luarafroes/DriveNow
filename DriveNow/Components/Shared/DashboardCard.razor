@@ -1,5 +1,13 @@
-﻿<h3>DashboardCard</h3>
+﻿<div class="card text-white @Color h-100 shadow-sm">
+    <div class="card-body">
+        <h6 class="card-subtitle mb-2 text-uppercase small">@Icon @Title</h6>
+        <p class="display-5 fw-bold mb-0">@Value</p>
+    </div>
+</div>
 
 @code {
-
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Value { get; set; } = string.Empty;
+    [Parameter] public string Icon { get; set; } = string.Empty;
+    [Parameter] public string Color { get; set; } = "bg-primary";
 }

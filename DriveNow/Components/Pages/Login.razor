@@ -1,4 +1,5 @@
-﻿@page "/login"
+﻿
+@page "/login"
 @layout LoginLayout
 @using System.ComponentModel.DataAnnotations
 @inject AuthService AuthService
@@ -6,34 +7,164 @@
 
 <PageTitle>Login - DriveNow</PageTitle>
 
-<div class="card shadow p-4" style="width: 100%; max-width: 400px;">
-    <h2 class="text-center mb-1">DriveNow</h2>
-    <p class="text-center text-muted mb-4">Staff login</p>
+<div class="drivenow-login-page">
 
-    <EditForm Model="model" OnValidSubmit="HandleLogin">
-        <DataAnnotationsValidator />
+    @* Left Welcome Section *@
+    <div class="login-welcome-section">
 
-        <div class="mb-3">
-            <label class="form-label">Username</label>
-            <InputText class="form-control" @bind-Value="model.Username" />
-            <ValidationMessage For="() => model.Username" />
+        <div class="login-brand">
+            <div class="login-brand-icon">
+                <i class="bi bi-car-front-fill"></i>
+            </div>
+            <span>Drive<span class="login-brand-highlight">Now</span></span>
         </div>
 
-        <div class="mb-3">
-            <label class="form-label">Password</label>
-            <InputText type="password" class="form-control" @bind-Value="model.Password" />
-            <ValidationMessage For="() => model.Password" />
+        <div class="login-welcome-content">
+            <span class="login-eyebrow">
+                <span class="login-eyebrow-dot"></span>
+                FLEET MANAGEMENT SYSTEM
+            </span>
+
+            <h1>Manage your fleet.<br />
+                <span>Move forward.</span>
+            </h1>
+
+            <p>
+                Welcome to DriveNow, your central platform for managing
+                vehicles, bookings and rental locations.
+            </p>
+
+            <div class="login-feature-list">
+                <div class="login-feature">
+                    <div class="login-feature-icon">
+                        <i class="bi bi-car-front"></i>
+                    </div>
+                    <div>
+                        <strong>Vehicle management</strong>
+                        <span>Keep track of your fleet</span>
+                    </div>
+                </div>
+
+                <div class="login-feature">
+                    <div class="login-feature-icon">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <div>
+                        <strong>Booking management</strong>
+                        <span>Manage rental bookings efficiently</span>
+                    </div>
+                </div>
+
+                <div class="login-feature">
+                    <div class="login-feature-icon">
+                        <i class="bi bi-geo-alt"></i>
+                    </div>
+                    <div>
+                        <strong>Branch locations</strong>
+                        <span>Keep your locations organised</span>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        @if (!string.IsNullOrEmpty(errorMessage))
-        {
-            <div class="alert alert-danger py-2">@errorMessage</div>
-        }
+        <div class="login-welcome-footer">
+            <span>© @DateTime.Now.Year DriveNow</span>
+            <span>Staff Portal</span>
+        </div>
 
-        <button type="submit" class="btn btn-primary w-100" disabled="@isBusy">
-            @(isBusy ? "Signing in..." : "Login")
-        </button>
-    </EditForm>
+    </div>
+
+    @* Right Login Section *@
+    <div class="login-form-section">
+
+        <div class="login-form-container">
+
+            <div class="login-mobile-brand">
+                <div class="login-brand-icon">
+                    <i class="bi bi-car-front-fill"></i>
+                </div>
+                <span>Drive<span class="login-brand-highlight">Now</span></span>
+            </div>
+
+            <div class="login-heading">
+                <span class="login-form-eyebrow">STAFF PORTAL</span>
+                <h2>Welcome back</h2>
+                <p>Enter your details to access your account.</p>
+            </div>
+
+            <EditForm Model="model" OnValidSubmit="HandleLogin">
+                <DataAnnotationsValidator />
+
+                <div class="login-input-group">
+                    <label for="username">Username</label>
+
+                    <div class="login-input-wrapper">
+                        <i class="bi bi-person"></i>
+                        <InputText id="username"
+                                   class="form-control login-input"
+                                   placeholder="Enter your username"
+                                   autocomplete="username"
+                                   @bind-Value="model.Username" />
+                    </div>
+
+                    <ValidationMessage For="() => model.Username"
+                                       class="login-validation" />
+                </div>
+
+                <div class="login-input-group">
+                    <label for="password">Password</label>
+
+                    <div class="login-input-wrapper">
+                        <i class="bi bi-lock"></i>
+                        <InputText id="password"
+                                   type="password"
+                                   class="form-control login-input"
+                                   placeholder="Enter your password"
+                                   autocomplete="current-password"
+                                   @bind-Value="model.Password" />
+                    </div>
+
+                    <ValidationMessage For="() => model.Password"
+                                       class="login-validation" />
+                </div>
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="login-error-message" role="alert">
+                        <i class="bi bi-exclamation-circle-fill"></i>
+                        <span>@errorMessage</span>
+                    </div>
+                }
+
+                <button type="submit"
+                        class="login-submit-button"
+                        disabled="@isBusy">
+
+                    @if (isBusy)
+                    {
+                        <span class="spinner-border spinner-border-sm me-2"
+                              role="status"
+                              aria-hidden="true"></span>
+                        <span>Signing in...</span>
+                    }
+                    else
+                    {
+                        <span>Sign in to your account</span>
+                        <i class="bi bi-arrow-right"></i>
+                    }
+                </button>
+
+            </EditForm>
+
+            <div class="login-security-note">
+                <i class="bi bi-shield-lock"></i>
+                <span>Secure access for authorised staff only</span>
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
 
 @code {
@@ -43,17 +174,32 @@
 
     private async Task HandleLogin()
     {
+        if (isBusy)
+            return;
+
         isBusy = true;
         errorMessage = null;
 
-        var success = await AuthService.LoginAsync(model.Username, model.Password);
-        if (success)
+        try
         {
-            Navigation.NavigateTo("/");
-        }
-        else
-        {
+            var success = await AuthService.LoginAsync(
+                model.Username,
+                model.Password);
+
+            if (success)
+            {
+                Navigation.NavigateTo("/");
+                return;
+            }
+
             errorMessage = "Invalid username or password.";
+        }
+        catch
+        {
+            errorMessage = "Something went wrong. Please try again.";
+        }
+        finally
+        {
             isBusy = false;
         }
     }

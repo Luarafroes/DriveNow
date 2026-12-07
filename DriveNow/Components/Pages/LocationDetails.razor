@@ -1,45 +1,215 @@
-﻿@page "/locations/{Id:int}"
+﻿
+@page "/locations/{Id:int}"
 @attribute [Authorize]
 @inject LocationService LocationService
 
 <PageTitle>@(location?.BranchName ?? "Location") - DriveNow</PageTitle>
 
-<a class="btn btn-outline-secondary btn-sm mb-4" href="locations">← Back to locations</a>
+<div class="drive-page location-details-page">
 
-@if (isLoading)
-{
-    <LoadingSpinner Text="Loading location..." />
-}
-else if (location is null)
-{
-    <AppAlert Message="@errorMessage" Type="danger" />
-}
-else
-{
-    <div class="card shadow-sm" style="max-width: 600px;">
-        <div class="card-body">
-            <h1 class="h3 card-title">📍 @location.BranchName</h1>
-            <hr />
-            <dl class="row mb-0">
-                <dt class="col-sm-3">Branch</dt>
-                <dd class="col-sm-9">@location.BranchName</dd>
+    @* Back Navigation *@
+    <div class="location-back-navigation">
+        <a href="/locations" class="location-back-link">
+            <i class="bi bi-arrow-left"></i>
+            Back to locations
+        </a>
+    </div>
 
-                <dt class="col-sm-3">City</dt>
-                <dd class="col-sm-9">@location.City</dd>
+    @if (isLoading)
+    {
+        <LoadingSpinner Text="Loading location details..." />
+    }
+    else if (location is null)
+    {
+        <div class="location-not-found">
+            <div class="location-not-found-icon">
+                <i class="bi bi-geo-alt"></i>
+            </div>
 
-                <dt class="col-sm-3">County</dt>
-                <dd class="col-sm-9">@location.County</dd>
-            </dl>
-        </div>
-        <div class="card-footer bg-transparent">
-            <a class="btn btn-outline-primary btn-sm"
-               href="https://www.google.com/maps/search/?api=1&query=@Uri.EscapeDataString($"{location.BranchName}, {location.City}, {location.County}, Ireland")"
-               target="_blank" rel="noopener noreferrer">
-                🗺️ Open in Google Maps
+            <h4>Location not found</h4>
+            <p>
+                @(!string.IsNullOrWhiteSpace(errorMessage)
+                    ? errorMessage
+                    : "The requested location could not be found.")
+            </p>
+
+            <a href="/locations" class="btn btn-primary">
+                <i class="bi bi-arrow-left me-1"></i>
+                Return to locations
             </a>
         </div>
-    </div>
-}
+    }
+    else
+    {
+        var mapsUrl = $"https://www.google.com/maps/search/?api=1&query={Uri.EscapeDataString($"{location.BranchName}, {location.City}, {location.County}, Ireland")}";
+
+        @* Location Header *@
+        <div class="location-details-header">
+            <div class="location-header-content">
+                <div class="location-main-icon">
+                    <i class="bi bi-geo-alt-fill"></i>
+                </div>
+
+                <div>
+                    <span class="drive-eyebrow">BRANCH INFORMATION</span>
+                    <h1>@location.BranchName</h1>
+                    <div class="location-header-address">
+                        <i class="bi bi-geo-alt me-1"></i>
+                        @location.City, @location.County, Ireland
+                    </div>
+                </div>
+            </div>
+
+            <a href="@mapsUrl"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn btn-primary location-map-button">
+                <i class="bi bi-map me-2"></i>
+                Open in Google Maps
+                <i class="bi bi-box-arrow-up-right ms-2"></i>
+            </a>
+        </div>
+
+        @* Location Details *@
+        <div class="row g-3">
+
+            <div class="col-12 col-lg-8">
+                <div class="location-info-card h-100">
+
+                    <div class="location-card-heading">
+                        <div>
+                            <h4>Branch details</h4>
+                            <p>Information about this DriveNow location.</p>
+                        </div>
+
+                        <div class="location-card-icon">
+                            <i class="bi bi-building"></i>
+                        </div>
+                    </div>
+
+                    <div class="location-detail-list">
+
+                        <div class="location-detail-item">
+                            <div class="location-detail-icon">
+                                <i class="bi bi-building"></i>
+                            </div>
+
+                            <div>
+                                <span>Branch name</span>
+                                <strong>@location.BranchName</strong>
+                            </div>
+                        </div>
+
+                        <div class="location-detail-item">
+                            <div class="location-detail-icon">
+                                <i class="bi bi-geo"></i>
+                            </div>
+
+                            <div>
+                                <span>City</span>
+                                <strong>@location.City</strong>
+                            </div>
+                        </div>
+
+                        <div class="location-detail-item">
+                            <div class="location-detail-icon">
+                                <i class="bi bi-map"></i>
+                            </div>
+
+                            <div>
+                                <span>County</span>
+                                <strong>@location.County</strong>
+                            </div>
+                        </div>
+
+                        <div class="location-detail-item">
+                            <div class="location-detail-icon">
+                                <i class="bi bi-globe-europe-africa"></i>
+                            </div>
+
+                            <div>
+                                <span>Country</span>
+                                <strong>Ireland</strong>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+            @* Location Summary *@
+            <div class="col-12 col-lg-4">
+                <div class="location-info-card location-summary-card h-100">
+
+                    <div class="location-card-heading">
+                        <div>
+                            <h4>Location overview</h4>
+                            <p>Branch identification and address.</p>
+                        </div>
+                    </div>
+
+                    <div class="location-summary-icon">
+                        <i class="bi bi-pin-map-fill"></i>
+                    </div>
+
+                    <h5>@location.BranchName</h5>
+                    <p class="location-summary-address">
+                        @location.City, @location.County
+                        <br />
+                        Ireland
+                    </p>
+
+                    <div class="location-summary-divider"></div>
+
+                    <div class="location-summary-row">
+                        <span>Location ID</span>
+                        <strong>#@location.Id</strong>
+                    </div>
+
+                    <div class="location-summary-row">
+                        <span>Country</span>
+                        <strong>Ireland</strong>
+                    </div>
+
+                    <a href="@mapsUrl"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="location-directions-link">
+                        <i class="bi bi-signpost-2 me-2"></i>
+                        View location on map
+                        <i class="bi bi-arrow-up-right ms-auto"></i>
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+
+        @* Map Action Banner *@
+        <div class="location-map-banner mt-4">
+            <div class="location-map-banner-icon">
+                <i class="bi bi-map"></i>
+            </div>
+
+            <div class="flex-grow-1">
+                <h5>Find this branch</h5>
+                <p>
+                    View the branch location and get directions using Google Maps.
+                </p>
+            </div>
+
+            <a href="@mapsUrl"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn btn-outline-success">
+                Get directions
+                <i class="bi bi-arrow-up-right ms-1"></i>
+            </a>
+        </div>
+    }
+
+</div>
 
 @code {
     [Parameter] public int Id { get; set; }
@@ -52,8 +222,10 @@ else
     {
         isLoading = true;
         errorMessage = null;
+        location = null;
 
         var result = await LocationService.GetByIdAsync(Id);
+
         if (result.Success)
         {
             location = result.Data;

@@ -36,3 +36,3122 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+
+/* =========================================
+   DRIVENOW - BOOKINGS PAGE
+========================================= */
+
+.drive-page {
+    padding: 28px;
+    color: #202b3c;
+}
+
+.drive-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+}
+
+    .drive-page-header h1 {
+        font-size: 30px;
+        font-weight: 750;
+        letter-spacing: -0.8px;
+        margin: 5px 0 7px;
+        color: #182438;
+    }
+
+    .drive-page-header p {
+        color: #8490a2;
+        margin: 0;
+        font-size: 14px;
+    }
+
+.drive-eyebrow {
+    color: #16a36a;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 1.5px;
+}
+
+.drive-page-header .btn {
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.drive-page-header .btn-primary {
+    background: #16a36a;
+    border-color: #16a36a;
+}
+
+    .drive-page-header .btn-primary:hover {
+        background: #118454;
+        border-color: #118454;
+    }
+
+/* Statistics */
+
+.booking-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #fff;
+    border: 1px solid #e9edf2;
+    border-radius: 12px;
+    padding: 22px;
+    height: 100%;
+    box-shadow: 0 2px 8px rgba(20, 35, 55, 0.025);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .booking-stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(20, 35, 55, 0.06);
+    }
+
+.booking-stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    flex-shrink: 0;
+}
+
+    .booking-stat-icon.blue {
+        background: #eaf2ff;
+        color: #3478df;
+    }
+
+    .booking-stat-icon.green {
+        background: #e7f8ef;
+        color: #16a36a;
+    }
+
+    .booking-stat-icon.orange {
+        background: #fff3e5;
+        color: #ed963b;
+    }
+
+    .booking-stat-icon.purple {
+        background: #f2edff;
+        color: #8964d9;
+    }
+
+.booking-stat-card span {
+    display: block;
+    font-size: 12px;
+    color: #8490a2;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.booking-stat-card h3 {
+    font-size: 25px;
+    font-weight: 750;
+    margin: 0;
+    color: #202b3c;
+}
+
+.booking-stat-card small {
+    display: block;
+    margin-top: 4px;
+    color: #a0a9b6;
+    font-size: 11px;
+}
+
+/* Unavailable vehicles */
+
+.booking-warning-card {
+    background: #fffaf1;
+    border: 1px solid #f5dfb8;
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.booking-warning-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: #ffefd2;
+    color: #d78a22;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.booking-warning-card h5 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #76501d;
+    margin: 2px 0 5px;
+}
+
+.booking-warning-card p {
+    color: #a17d49;
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+.booking-unavailable-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.booking-unavailable-item {
+    background: rgba(255,255,255,0.7);
+    border: 1px solid #f3e5cc;
+    border-radius: 8px;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+    .booking-unavailable-item strong {
+        display: block;
+        font-size: 13px;
+        color: #4a3b29;
+    }
+
+    .booking-unavailable-item div span {
+        font-size: 11px;
+        color: #9c835f;
+    }
+
+.unavailable-date {
+    color: #a8752e;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Table container */
+
+.booking-table-card {
+    background: #fff;
+    border: 1px solid #e9edf2;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(20, 35, 55, 0.025);
+}
+
+.booking-table-header {
+    padding: 22px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+    .booking-table-header h4 {
+        color: #202b3c;
+        font-size: 16px;
+        font-weight: 750;
+        margin: 0 0 5px;
+    }
+
+    .booking-table-header p {
+        color: #929cab;
+        font-size: 12px;
+        margin: 0;
+    }
+
+.booking-count {
+    padding: 7px 11px;
+    background: #f2f5f8;
+    border-radius: 7px;
+    color: #637083;
+    font-size: 11px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+/* Table */
+
+.booking-table {
+    min-width: 900px;
+}
+
+    .booking-table thead th {
+        background: #f8fafc;
+        color: #8490a2;
+        font-size: 10px;
+        font-weight: 750;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        padding: 15px 18px;
+        border-bottom: 1px solid #edf0f4;
+        white-space: nowrap;
+    }
+
+    .booking-table tbody td {
+        padding: 15px 18px;
+        border-bottom: 1px solid #f0f2f5;
+        color: #596679;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .booking-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .booking-table tbody tr {
+        transition: background 0.15s ease;
+    }
+
+        .booking-table tbody tr:hover {
+            background: #f9fbfd;
+        }
+
+/* Customer */
+
+.booking-customer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+    .booking-customer strong {
+        color: #273448;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+.customer-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: #eaf7f0;
+    color: #15945e;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+/* Vehicle */
+
+.booking-vehicle strong {
+    display: block;
+    color: #344154;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.booking-vehicle small {
+    color: #a0a9b6;
+    font-size: 10px;
+}
+
+.booking-days {
+    background: #f2f5f8;
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    color: #657185;
+    font-weight: 600;
+}
+
+.booking-price {
+    color: #263548;
+    font-size: 12px;
+}
+
+/* Status */
+
+.booking-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.booking-status.finished {
+    background: #f0f2f5;
+    color: #687486;
+}
+
+    .booking-status.finished .status-dot {
+        background: #8b95a3;
+    }
+
+.booking-status.upcoming {
+    background: #eaf2ff;
+    color: #3478df;
+}
+
+    .booking-status.upcoming .status-dot {
+        background: #3478df;
+    }
+
+.booking-status.progress {
+    background: #e7f8ef;
+    color: #15945e;
+}
+
+    .booking-status.progress .status-dot {
+        background: #15945e;
+    }
+
+/* Delete button */
+
+.booking-delete-btn {
+    background: #fff;
+    border: 1px solid #f0dada;
+    color: #d35d5d;
+    border-radius: 7px;
+    font-size: 11px;
+    padding: 7px 10px;
+    font-weight: 600;
+}
+
+    .booking-delete-btn:hover:not(:disabled) {
+        background: #fff0f0;
+        border-color: #e9bebe;
+        color: #bc4141;
+    }
+
+/* Empty state */
+
+.booking-empty-state {
+    padding: 55px 20px;
+    text-align: center;
+}
+
+.booking-empty-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 17px;
+    border-radius: 16px;
+    background: #f1f5f8;
+    color: #8b98a9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 27px;
+}
+
+.booking-empty-state h5 {
+    font-size: 16px;
+    font-weight: 750;
+    color: #344154;
+    margin-bottom: 7px;
+}
+
+.booking-empty-state p {
+    color: #929cab;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.booking-empty-state .btn {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: #16a36a;
+    border-color: #16a36a;
+}
+
+/* Footer */
+
+.booking-table-footer {
+    padding: 14px 22px;
+    background: #fafbfd;
+    border-top: 1px solid #edf0f4;
+    color: #929cab;
+    font-size: 11px;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .drive-page {
+        padding: 16px;
+    }
+
+    .drive-page-header {
+        align-items: flex-start;
+    }
+
+        .drive-page-header h1 {
+            font-size: 25px;
+        }
+
+    .booking-table-header {
+        padding: 17px;
+    }
+
+    .booking-stat-card {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .drive-page-header > div:last-child {
+        width: 100%;
+    }
+
+    .drive-page-header .btn {
+        flex: 1;
+    }
+
+    .booking-unavailable-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+/* =========================================
+   DRIVENOW - VEHICLE INVENTORY
+========================================= */
+
+/* Inventory heading */
+
+.cars-table-heading {
+    padding: 23px 24px;
+}
+
+/* Search and filters */
+
+.cars-filter-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 17px 22px;
+    background: #fff;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.cars-search {
+    flex: 1;
+    min-width: 220px;
+}
+
+    .cars-search input {
+        border: 1px solid #e5eaf0;
+        border-radius: 8px;
+        padding: 10px 13px;
+        font-size: 12px;
+        box-shadow: none;
+    }
+
+        .cars-search input:focus {
+            border-color: #16a36a;
+            box-shadow: 0 0 0 3px rgba(22, 163, 106, 0.08);
+        }
+
+.cars-filter {
+    position: relative;
+    min-width: 165px;
+}
+
+    .cars-filter > i {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #8490a2;
+        font-size: 13px;
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    .cars-filter .form-select {
+        padding: 10px 12px 10px 34px;
+        border: 1px solid #e5eaf0;
+        border-radius: 8px;
+        font-size: 12px;
+        color: #526074;
+        box-shadow: none;
+        cursor: pointer;
+    }
+
+        .cars-filter .form-select:focus {
+            border-color: #16a36a;
+            box-shadow: 0 0 0 3px rgba(22, 163, 106, 0.08);
+        }
+
+.cars-clear-btn {
+    border: 1px solid #e5eaf0;
+    border-radius: 8px;
+    font-size: 11px;
+    padding: 10px 12px;
+    color: #647184;
+}
+
+    .cars-clear-btn:hover {
+        background: #f0f3f6;
+    }
+
+.cars-results-count {
+    color: #929cab;
+    font-size: 11px;
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+    .cars-results-count strong {
+        color: #344154;
+    }
+
+/* Vehicle information */
+
+.cars-table {
+    min-width: 950px;
+}
+
+.cars-vehicle-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.cars-vehicle-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #edf7f2;
+    color: #15945e;
+    font-size: 19px;
+}
+
+.cars-vehicle-cell strong {
+    display: block;
+    font-size: 12px;
+    color: #273448;
+    font-weight: 700;
+}
+
+.cars-vehicle-cell small {
+    display: block;
+    color: #a0a9b6;
+    font-size: 10px;
+    margin-top: 3px;
+}
+
+/* Registration */
+
+.cars-registration {
+    display: inline-block;
+    background: #f3f5f8;
+    color: #445267;
+    padding: 6px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 0.4px;
+}
+
+.cars-year {
+    color: #536176;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.cars-fuel {
+    color: #68768a;
+    font-size: 11px;
+}
+
+    .cars-fuel i {
+        color: #9aa5b3;
+    }
+
+/* Pricing */
+
+.cars-price {
+    font-size: 13px;
+    color: #253448;
+    font-weight: 750;
+}
+
+    .cars-price small {
+        color: #a0a9b6;
+        font-size: 10px;
+        font-weight: 500;
+    }
+
+/* Availability */
+
+.cars-unavailable-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 9px;
+    border-radius: 20px;
+    background: #fff0ef;
+    color: #d35d5d;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+    .cars-unavailable-status .status-dot {
+        background: #d35d5d;
+    }
+
+/* Actions */
+
+.cars-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 7px;
+}
+
+.cars-edit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border: 1px solid #dfe8f3;
+    border-radius: 7px;
+    color: #5275a5;
+    background: #fff;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+    .cars-edit-btn:hover:not(:disabled) {
+        background: #edf4ff;
+        border-color: #c5d8f2;
+        color: #315e9b;
+    }
+
+.cars-delete-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #f0dada;
+    border-radius: 7px;
+    color: #d35d5d;
+    background: #fff;
+    font-size: 12px;
+}
+
+    .cars-delete-btn:hover:not(:disabled) {
+        background: #fff0f0;
+        border-color: #e9bebe;
+        color: #bc4141;
+    }
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .cars-filter-section {
+        padding: 15px;
+    }
+
+    .cars-search {
+        flex-basis: 100%;
+    }
+
+    .cars-filter {
+        flex: 1;
+    }
+
+    .cars-results-count {
+        flex-basis: 100%;
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .cars-filter {
+        min-width: 100%;
+    }
+
+    .cars-clear-btn {
+        width: 100%;
+    }
+}
+
+/* =========================================
+   DRIVENOW - MAIN DASHBOARD
+========================================= */
+
+.dashboard-page {
+    padding-bottom: 40px;
+}
+
+/* Welcome header */
+
+.dashboard-welcome {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+}
+
+    .dashboard-welcome h1 {
+        font-size: 30px;
+        font-weight: 750;
+        letter-spacing: -0.8px;
+        color: #182438;
+        margin: 5px 0 7px;
+    }
+
+    .dashboard-welcome p {
+        color: #8490a2;
+        font-size: 13px;
+        margin-bottom: 12px;
+    }
+
+.dashboard-date {
+    color: #8490a2;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.dashboard-refresh {
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+    .dashboard-refresh:hover {
+        background: #f3f6f9;
+    }
+
+/* Section headings */
+
+.dashboard-section-heading {
+    margin-bottom: 17px;
+}
+
+    .dashboard-section-heading h4 {
+        color: #263448;
+        font-size: 16px;
+        font-weight: 750;
+        margin-bottom: 5px;
+    }
+
+    .dashboard-section-heading p {
+        color: #929cab;
+        font-size: 12px;
+        margin: 0;
+    }
+
+/* Statistics */
+
+.dashboard-stat-card {
+    min-height: 120px;
+}
+
+/* Dashboard panels */
+
+.dashboard-panel {
+    background: #fff;
+    border: 1px solid #e9edf2;
+    border-radius: 12px;
+    padding: 23px;
+    box-shadow: 0 2px 8px rgba(20, 35, 55, 0.025);
+}
+
+.dashboard-panel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+    .dashboard-panel-header h5 {
+        font-size: 15px;
+        font-weight: 750;
+        color: #263448;
+        margin: 0 0 5px;
+    }
+
+    .dashboard-panel-header p {
+        color: #929cab;
+        font-size: 11px;
+        margin: 0;
+    }
+
+.dashboard-panel-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #edf7f2;
+    color: #15945e;
+    font-size: 17px;
+    flex-shrink: 0;
+}
+
+/* Fleet overview */
+
+.fleet-total {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 17px;
+}
+
+    .fleet-total span {
+        display: block;
+        font-size: 11px;
+        color: #929cab;
+    }
+
+    .fleet-total h2 {
+        color: #263448;
+        font-size: 30px;
+        font-weight: 750;
+        margin: 4px 0 0;
+    }
+
+    .fleet-total .fleet-total-label {
+        color: #8490a2;
+        font-size: 11px;
+        background: #f2f5f8;
+        padding: 6px 10px;
+        border-radius: 6px;
+    }
+
+.fleet-progress {
+    width: 100%;
+    height: 10px;
+    background: #f5e9e9;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.fleet-progress-available {
+    height: 100%;
+    background: #16a36a;
+    border-radius: 20px;
+    transition: width 0.3s ease;
+}
+
+.fleet-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+    .fleet-legend > div {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+        .fleet-legend > div span:not(.legend-dot) {
+            flex: 1;
+            color: #748195;
+            font-size: 12px;
+        }
+
+    .fleet-legend strong {
+        color: #344154;
+        font-size: 12px;
+    }
+
+.legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.available-dot {
+    background: #16a36a;
+}
+
+.unavailable-dot {
+    background: #e48b8b;
+}
+
+.fleet-availability-note {
+    background: #f5faf7;
+    color: #648573;
+    border-radius: 7px;
+    padding: 11px;
+    margin-top: 20px;
+    font-size: 10px;
+}
+
+.dashboard-panel-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #edf0f4;
+    margin-top: 20px;
+    padding-top: 16px;
+    color: #15945e;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+    .dashboard-panel-link:hover {
+        color: #10794c;
+    }
+
+/* Booking overview */
+
+.booking-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.booking-overview-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fafbfd;
+    border: 1px solid #edf0f4;
+    border-radius: 9px;
+    padding: 15px;
+}
+
+.overview-icon {
+    width: 37px;
+    height: 37px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+    .overview-icon.green {
+        color: #15945e;
+        background: #e7f8ef;
+    }
+
+    .overview-icon.blue {
+        color: #3478df;
+        background: #eaf2ff;
+    }
+
+    .overview-icon.purple {
+        color: #8964d9;
+        background: #f2edff;
+    }
+
+    .overview-icon.orange {
+        color: #ed963b;
+        background: #fff3e5;
+    }
+
+.booking-overview-item span {
+    display: block;
+    font-size: 10px;
+    color: #929cab;
+    margin-bottom: 3px;
+}
+
+.booking-overview-item h3 {
+    color: #263448;
+    font-size: 21px;
+    font-weight: 750;
+    margin: 0;
+}
+
+.booking-overview-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #edf0f4;
+    margin-top: 20px;
+    padding-top: 16px;
+}
+
+    .booking-overview-footer span {
+        color: #929cab;
+        font-size: 10px;
+    }
+
+    .booking-overview-footer strong {
+        color: #344154;
+        font-size: 11px;
+    }
+
+/* Recent bookings */
+
+.dashboard-recent-panel {
+    padding: 0;
+    overflow: hidden;
+}
+
+    .dashboard-recent-panel .dashboard-panel-header {
+        padding: 22px 24px;
+        margin: 0;
+    }
+
+.dashboard-view-all {
+    color: #15945e;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+    .dashboard-view-all:hover {
+        color: #10794c;
+    }
+
+.dashboard-recent-table {
+    min-width: 650px;
+}
+
+    .dashboard-recent-table thead th {
+        background: #f8fafc;
+        color: #8490a2;
+        font-size: 10px;
+        font-weight: 750;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        padding: 13px 20px;
+        border-top: 1px solid #edf0f4;
+        border-bottom: 1px solid #edf0f4;
+    }
+
+    .dashboard-recent-table tbody td {
+        padding: 13px 20px;
+        border-bottom: 1px solid #f0f2f5;
+        color: #657185;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .dashboard-recent-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .dashboard-recent-table tbody tr:hover {
+        background: #fafbfd;
+    }
+
+.dashboard-vehicle-name {
+    color: #344154;
+    font-weight: 600;
+}
+
+/* Empty and unavailable states */
+
+.dashboard-no-data {
+    text-align: center;
+    color: #929cab;
+    font-size: 12px;
+    padding: 25px 12px;
+}
+
+    .dashboard-no-data > i {
+        display: block;
+        font-size: 25px;
+        color: #aab4c1;
+        margin-bottom: 10px;
+    }
+
+    .dashboard-no-data p {
+        margin-bottom: 12px;
+    }
+
+/* Quick actions */
+
+.dashboard-quick-actions {
+    background: #fff;
+    border: 1px solid #e9edf2;
+    border-radius: 12px;
+    padding: 23px;
+}
+
+    .dashboard-quick-actions h5 {
+        color: #263448;
+        font-size: 15px;
+        font-weight: 750;
+        margin-bottom: 5px;
+    }
+
+    .dashboard-quick-actions > div:first-child p {
+        color: #929cab;
+        font-size: 11px;
+        margin-bottom: 19px;
+    }
+
+.dashboard-action-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.dashboard-action-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px;
+    border: 1px solid #edf0f4;
+    border-radius: 9px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+    .dashboard-action-card:hover {
+        border-color: #b7dfca;
+        background: #f8fcf9;
+        transform: translateY(-2px);
+    }
+
+.quick-action-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+    .quick-action-icon.green {
+        background: #e7f8ef;
+        color: #15945e;
+    }
+
+    .quick-action-icon.blue {
+        background: #eaf2ff;
+        color: #3478df;
+    }
+
+.dashboard-action-card > div:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+}
+
+.dashboard-action-card strong {
+    display: block;
+    color: #344154;
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+.dashboard-action-card span {
+    display: block;
+    color: #929cab;
+    font-size: 10px;
+}
+
+.action-arrow {
+    color: #a0a9b6;
+    font-size: 14px;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .dashboard-page {
+        padding: 16px;
+    }
+
+    .dashboard-welcome h1 {
+        font-size: 25px;
+    }
+
+    .dashboard-panel {
+        padding: 18px;
+    }
+
+    .dashboard-recent-panel {
+        padding: 0;
+    }
+
+    .dashboard-action-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .dashboard-welcome {
+        flex-direction: column;
+    }
+
+    .dashboard-refresh {
+        width: 100%;
+    }
+
+    .booking-overview-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-recent-panel .dashboard-panel-header {
+        padding: 18px;
+    }
+}
+
+/* =========================================
+   DRIVENOW - LOCATION DETAILS
+========================================= */
+
+.location-details-page {
+    padding-bottom: 45px;
+}
+
+/* Back navigation */
+
+.location-back-navigation {
+    margin-bottom: 25px;
+}
+
+.location-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #788598;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 650;
+    transition: color 0.2s ease;
+}
+
+    .location-back-link:hover {
+        color: #15945e;
+    }
+
+/* Location header */
+
+.location-details-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    background: #fff;
+    border: 1px solid #e9edf2;
+    border-radius: 12px;
+    padding: 27px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 8px rgba(20, 35, 55, 0.025);
+}
+
+.location-header-content {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.location-main-icon {
+    width: 65px;
+    height: 65px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: #e7f8ef;
+    color: #15945e;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+}
+
+.location-header-content h1 {
+    color: #182438;
+    font-size: 25px;
+    font-weight: 750;
+    letter-spacing: -0.5px;
+    margin: 5px 0 7px;
+}
+
+.location-header-address {
+    color: #929cab;
+    font-size: 12px;
+}
+
+.location-map-button {
+    padding: 11px 16px;
+    border-radius: 8px;
+    background: #16a36a;
+    border-color: #16a36a;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+    .location-map-button:hover {
+        background: #118454;
+        border-color: #118454;
+    }
+
+/* Information cards */
+
+.location-info-card {
+    background: #fff;
+    border: 1px solid #e9edf2;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(20, 35, 55, 0.025);
+}
+
+.location-card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+    .location-card-heading h4 {
+        color: #263448;
+        font-size: 15px;
+        font-weight: 750;
+        margin: 0 0 5px;
+    }
+
+    .location-card-heading p {
+        color: #929cab;
+        font-size: 11px;
+        margin: 0;
+    }
+
+.location-card-icon {
+    width: 37px;
+    height: 37px;
+    border-radius: 9px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #edf7f2;
+    color: #15945e;
+    font-size: 17px;
+}
+
+/* Branch details */
+
+.location-detail-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.location-detail-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 17px 0;
+    border-bottom: 1px solid #f0f2f5;
+}
+
+    .location-detail-item:first-child {
+        padding-top: 0;
+    }
+
+    .location-detail-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+.location-detail-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 9px;
+    background: #f3f6f9;
+    color: #758398;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 16px;
+}
+
+.location-detail-item span {
+    display: block;
+    color: #929cab;
+    font-size: 10px;
+    margin-bottom: 4px;
+}
+
+.location-detail-item strong {
+    display: block;
+    color: #344154;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+/* Location summary */
+
+.location-summary-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.location-summary-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 14px;
+    background: #e7f8ef;
+    color: #15945e;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 25px;
+    margin-bottom: 17px;
+}
+
+.location-summary-card h5 {
+    color: #263448;
+    font-size: 17px;
+    font-weight: 750;
+    margin-bottom: 7px;
+}
+
+.location-summary-address {
+    color: #929cab;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.location-summary-divider {
+    height: 1px;
+    background: #edf0f4;
+    margin: 13px 0;
+}
+
+.location-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 0;
+}
+
+    .location-summary-row span {
+        color: #929cab;
+        font-size: 11px;
+    }
+
+    .location-summary-row strong {
+        color: #344154;
+        font-size: 11px;
+    }
+
+.location-directions-link {
+    display: flex;
+    align-items: center;
+    color: #15945e;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    border-top: 1px solid #edf0f4;
+    margin-top: auto;
+    padding-top: 18px;
+    transition: color 0.2s ease;
+}
+
+    .location-directions-link:hover {
+        color: #10794c;
+    }
+
+/* Map banner */
+
+.location-map-banner {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    padding: 22px;
+    border: 1px solid #dcefe4;
+    background: #f5faf7;
+    border-radius: 12px;
+}
+
+.location-map-banner-icon {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: #e1f4e9;
+    color: #15945e;
+    font-size: 20px;
+}
+
+.location-map-banner h5 {
+    color: #344154;
+    font-size: 13px;
+    font-weight: 750;
+    margin: 0 0 5px;
+}
+
+.location-map-banner p {
+    color: #819184;
+    font-size: 11px;
+    margin: 0;
+}
+
+.location-map-banner .btn {
+    color: #15945e;
+    border-color: #b7dfca;
+    border-radius: 7px;
+    padding: 9px 13px;
+    font-size: 11px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+    .location-map-banner .btn:hover {
+        background: #15945e;
+        color: #fff;
+    }
+
+/* Not found */
+
+.location-not-found {
+    background: #fff;
+    border: 1px solid #e9edf2;
+    border-radius: 12px;
+    padding: 55px 20px;
+    text-align: center;
+}
+
+.location-not-found-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 17px;
+    border-radius: 16px;
+    background: #f3f5f8;
+    color: #8995a5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 27px;
+}
+
+.location-not-found h4 {
+    color: #344154;
+    font-size: 17px;
+    font-weight: 750;
+}
+
+.location-not-found p {
+    color: #929cab;
+    font-size: 12px;
+    margin-bottom: 20px;
+}
+
+.location-not-found .btn {
+    background: #16a36a;
+    border-color: #16a36a;
+    border-radius: 8px;
+    font-size: 12px;
+    padding: 10px 15px;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .location-details-page {
+        padding: 16px;
+    }
+
+    .location-details-header {
+        padding: 20px;
+    }
+
+    .location-header-content h1 {
+        font-size: 21px;
+    }
+
+    .location-info-card {
+        padding: 19px;
+    }
+
+    .location-map-banner {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+        .location-map-banner > div:nth-child(2) {
+            min-width: 0;
+        }
+
+        .location-map-banner .btn {
+            width: 100%;
+        }
+}
+
+@media (max-width: 480px) {
+    .location-details-header {
+        align-items: flex-start;
+    }
+
+    .location-header-content {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .location-main-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 21px;
+    }
+
+    .location-map-button {
+        width: 100%;
+    }
+}
+
+/* =========================================
+   DRIVENOW - LOGIN PAGE
+========================================= */
+
+.drivenow-login-page {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #fff;
+}
+
+/* Left welcome section */
+
+.login-welcome-section {
+    min-height: 100vh;
+    padding: 45px 8%;
+    background: #142438;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+}
+
+    .login-welcome-section::before {
+        content: "";
+        position: absolute;
+        width: 480px;
+        height: 480px;
+        border-radius: 50%;
+        border: 1px solid rgba(255,255,255,0.055);
+        right: -180px;
+        bottom: -100px;
+    }
+
+    .login-welcome-section::after {
+        content: "";
+        position: absolute;
+        width: 330px;
+        height: 330px;
+        border-radius: 50%;
+        border: 1px solid rgba(255,255,255,0.055);
+        right: -100px;
+        bottom: -25px;
+    }
+
+/* Brand */
+
+.login-brand,
+.login-mobile-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+}
+
+.login-brand-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 11px;
+    background: #16a36a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 23px;
+}
+
+.login-brand-highlight {
+    color: #35c78a;
+}
+
+/* Welcome content */
+
+.login-welcome-content {
+    max-width: 490px;
+    margin: auto 0;
+    position: relative;
+    z-index: 1;
+    padding: 60px 0;
+}
+
+.login-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #a9bacb;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 1.8px;
+    margin-bottom: 25px;
+}
+
+.login-eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #35c78a;
+    box-shadow: 0 0 10px rgba(53,199,138,0.6);
+}
+
+.login-welcome-content h1 {
+    font-size: clamp(35px, 4vw, 52px);
+    line-height: 1.13;
+    font-weight: 800;
+    letter-spacing: -1.8px;
+    margin-bottom: 22px;
+}
+
+    .login-welcome-content h1 span {
+        color: #35c78a;
+    }
+
+.login-welcome-content > p {
+    max-width: 410px;
+    color: #a9bacb;
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 38px;
+}
+
+/* Features */
+
+.login-feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 23px;
+}
+
+.login-feature {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.login-feature-icon {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #35c78a;
+    font-size: 18px;
+}
+
+.login-feature strong {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.login-feature span {
+    color: #9aabba;
+    font-size: 11px;
+}
+
+/* Footer */
+
+.login-welcome-footer {
+    display: flex;
+    justify-content: space-between;
+    color: #8294a8;
+    font-size: 10px;
+    position: relative;
+    z-index: 1;
+}
+
+/* Right form section */
+
+.login-form-section {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 45px 30px;
+    background: #fff;
+}
+
+.login-form-container {
+    width: 100%;
+    max-width: 390px;
+}
+
+/* Form heading */
+
+.login-heading {
+    margin-bottom: 35px;
+}
+
+.login-form-eyebrow {
+    display: block;
+    color: #16a36a;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 1.5px;
+    margin-bottom: 13px;
+}
+
+.login-heading h2 {
+    color: #182438;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    margin-bottom: 9px;
+}
+
+.login-heading p {
+    color: #929cab;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Inputs */
+
+.login-input-group {
+    margin-bottom: 23px;
+}
+
+    .login-input-group label {
+        display: block;
+        color: #344154;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 9px;
+    }
+
+.login-input-wrapper {
+    position: relative;
+}
+
+    .login-input-wrapper > i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #98a4b3;
+        font-size: 16px;
+        z-index: 2;
+    }
+
+.login-input {
+    height: 49px;
+    padding: 10px 14px 10px 43px;
+    border: 1px solid #e3e8ee;
+    border-radius: 8px;
+    background: #fbfcfd;
+    color: #344154;
+    font-size: 12px;
+    box-shadow: none !important;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+    .login-input::placeholder {
+        color: #adb6c2;
+    }
+
+    .login-input:focus {
+        border-color: #16a36a;
+        background: #fff;
+    }
+
+.login-input-wrapper:focus-within > i {
+    color: #16a36a;
+}
+
+/* Validation */
+
+.login-validation {
+    display: block;
+    color: #dc3545;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+/* Error message */
+
+.login-error-message {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 13px;
+    margin-bottom: 20px;
+    border: 1px solid #f3d0d0;
+    border-radius: 8px;
+    background: #fff5f5;
+    color: #c03939;
+    font-size: 11px;
+}
+
+/* Submit button */
+
+.login-submit-button {
+    width: 100%;
+    min-height: 49px;
+    padding: 12px 17px;
+    border: none;
+    border-radius: 8px;
+    background: #16a36a;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 750;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+    .login-submit-button:hover:not(:disabled) {
+        background: #118454;
+        transform: translateY(-1px);
+    }
+
+    .login-submit-button:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+
+/* Security note */
+
+.login-security-note {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 28px;
+    color: #9aa5b2;
+    font-size: 10px;
+}
+
+    .login-security-note i {
+        color: #16a36a;
+        font-size: 13px;
+    }
+
+/* Mobile brand */
+
+.login-mobile-brand {
+    display: none;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+    .drivenow-login-page {
+        grid-template-columns: 0.85fr 1.15fr;
+    }
+
+    .login-welcome-section {
+        padding: 35px 7%;
+    }
+
+    .login-welcome-content h1 {
+        font-size: 38px;
+    }
+}
+
+@media (max-width: 650px) {
+    .drivenow-login-page {
+        display: block;
+    }
+
+    .login-welcome-section {
+        display: none;
+    }
+
+    .login-form-section {
+        min-height: 100vh;
+        padding: 35px 24px;
+    }
+
+    .login-form-container {
+        max-width: 420px;
+    }
+
+    .login-mobile-brand {
+        display: flex;
+        margin-bottom: 55px;
+        color: #182438;
+    }
+
+    .login-heading h2 {
+        font-size: 27px;
+    }
+}
+
+/* =========================================
+   DRIVENOW - MAIN APPLICATION LAYOUT
+========================================= */
+
+.drivenow-layout {
+    display: flex;
+    min-height: 100vh;
+    background: #f5f7fa;
+}
+
+/* =========================================
+   SIDEBAR
+========================================= */
+
+.drivenow-sidebar {
+    width: 250px;
+    min-width: 250px;
+    min-height: 100vh;
+    background: #142438;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    padding: 27px 18px 20px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 100;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 8px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+}
+
+.sidebar-brand-icon {
+    width: 41px;
+    height: 41px;
+    border-radius: 10px;
+    background: #16a36a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 21px;
+}
+
+.sidebar-brand > span > span {
+    color: #35c78a;
+}
+
+.sidebar-divider {
+    height: 1px;
+    background: rgba(255,255,255,0.09);
+    margin: 30px 0 25px;
+}
+
+.sidebar-navigation-label {
+    padding: 0 11px;
+    margin-bottom: 13px;
+    color: #8496aa;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+/* =========================================
+   NAVIGATION MENU
+========================================= */
+
+.drivenow-sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 13px;
+    margin-bottom: 5px;
+    border-radius: 8px;
+    color: #aebccc;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+    .drivenow-sidebar .nav-link:hover {
+        color: #fff;
+        background: rgba(255,255,255,0.07);
+    }
+
+    .drivenow-sidebar .nav-link.active {
+        color: #fff;
+        background: #16a36a;
+        box-shadow: 0 4px 12px rgba(22,163,106,0.2);
+    }
+
+    .drivenow-sidebar .nav-link i {
+        font-size: 17px;
+    }
+
+/* Sidebar bottom */
+
+.sidebar-bottom {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-top: auto;
+    padding: 17px 9px 5px;
+    border-top: 1px solid rgba(255,255,255,0.09);
+}
+
+.sidebar-bottom-icon {
+    width: 35px;
+    height: 35px;
+    border-radius: 8px;
+    background: rgba(53,199,138,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #35c78a;
+    font-size: 17px;
+}
+
+.sidebar-bottom strong {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #e5ebf1;
+}
+
+.sidebar-bottom span {
+    display: block;
+    color: #8799ad;
+    font-size: 9px;
+    margin-top: 3px;
+}
+
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
+.drivenow-main {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* =========================================
+   TOPBAR
+========================================= */
+
+.drivenow-topbar {
+    height: 76px;
+    min-height: 76px;
+    padding: 0 35px;
+    background: #fff;
+    border-bottom: 1px solid #e9edf2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.topbar-page-info {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 11px;
+}
+
+.topbar-system-label {
+    color: #9aa5b2;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+}
+
+.topbar-divider {
+    color: #d3d9e0;
+}
+
+.topbar-current-label {
+    color: #26364a;
+    font-weight: 700;
+}
+
+/* User area */
+
+.topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.topbar-user-info {
+    text-align: right;
+}
+
+.topbar-greeting {
+    display: block;
+    color: #9aa5b2;
+    font-size: 10px;
+    margin-bottom: 3px;
+}
+
+.topbar-user-info strong {
+    display: block;
+    color: #26364a;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.topbar-user-avatar {
+    width: 37px;
+    height: 37px;
+    border-radius: 50%;
+    background: #e9f7f0;
+    color: #16a36a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+}
+
+.topbar-role {
+    padding: 5px 10px;
+    border-radius: 5px;
+    background: #f0f3f6;
+    color: #637184;
+    font-size: 9px;
+    font-weight: 750;
+}
+
+.topbar-user-divider {
+    height: 28px;
+    width: 1px;
+    background: #e9edf2;
+    margin: 0 4px;
+}
+
+.topbar-logout {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 12px;
+    border: 1px solid #e5e9ef;
+    border-radius: 7px;
+    background: #fff;
+    color: #647184;
+    font-size: 11px;
+    font-weight: 650;
+    transition: all 0.2s ease;
+}
+
+    .topbar-logout:hover {
+        background: #fff4f4;
+        border-color: #f1cccc;
+        color: #d34b4b;
+    }
+
+    .topbar-logout i {
+        font-size: 15px;
+    }
+
+/* =========================================
+   PAGE CONTENT
+========================================= */
+
+.drivenow-content {
+    flex: 1;
+    width: 100%;
+    padding: 32px 35px;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.drivenow-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 17px 35px;
+    border-top: 1px solid #e9edf2;
+    background: #fff;
+    color: #9aa5b2;
+    font-size: 10px;
+}
+
+/* =========================================
+   ERROR STATE
+========================================= */
+
+.layout-error {
+    max-width: 470px;
+    margin: 70px auto;
+    padding: 35px;
+    text-align: center;
+    background: #fff;
+    border: 1px solid #e9edf2;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(20,36,56,0.04);
+}
+
+.layout-error-icon {
+    width: 55px;
+    height: 55px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: #fff4e8;
+    color: #e49a39;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+}
+
+.layout-error h3 {
+    color: #26364a;
+    font-size: 19px;
+    font-weight: 750;
+    margin-bottom: 10px;
+}
+
+.layout-error p {
+    color: #8995a4;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-bottom: 22px;
+}
+
+.layout-error-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 7px;
+    background: #16a36a;
+    color: #fff;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+    .layout-error-button:hover {
+        background: #118454;
+        color: #fff;
+    }
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 900px) {
+    .drivenow-sidebar {
+        width: 210px;
+        min-width: 210px;
+    }
+
+    .drivenow-content {
+        padding: 25px 22px;
+    }
+
+    .drivenow-topbar {
+        padding: 0 22px;
+    }
+
+    .drivenow-footer {
+        padding: 15px 22px;
+    }
+}
+
+@media (max-width: 650px) {
+    .drivenow-layout {
+        display: block;
+    }
+
+    .drivenow-sidebar {
+        width: 100%;
+        min-width: 0;
+        min-height: auto;
+        height: auto;
+        position: relative;
+        padding: 15px 18px;
+    }
+
+    .sidebar-divider,
+    .sidebar-navigation-label,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .drivenow-sidebar nav {
+        margin-top: 15px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .drivenow-sidebar .nav-link {
+        margin: 0;
+        padding: 9px 11px;
+        font-size: 11px;
+    }
+
+    .drivenow-topbar {
+        height: auto;
+        min-height: 68px;
+        padding: 12px 17px;
+        flex-wrap: wrap;
+    }
+
+    .topbar-page-info {
+        display: none;
+    }
+
+    .topbar-user {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .drivenow-content {
+        padding: 20px 15px;
+    }
+
+    .drivenow-footer {
+        padding: 14px 17px;
+        font-size: 9px;
+    }
+}
+
+/* Readability: slightly larger, darker small text */
+.booking-table tbody td,
+.dashboard-recent-table tbody td {
+    font-size: 13px;
+}
+
+.booking-table thead th,
+.dashboard-recent-table thead th {
+    font-size: 11px;
+}
+
+.drive-page-header p,
+.booking-table-header p,
+.dashboard-section-heading p,
+.dashboard-panel-header p,
+.booking-stat-card small,
+.booking-vehicle small,
+.cars-vehicle-cell small,
+.cars-price small,
+.fleet-legend > div span:not(.legend-dot),
+.login-feature span {
+    color: #6b7788;
+    font-size: 12px;
+}
+
+/* =========================================
+   DRIVENOW - VISUAL BOOST (colour and contrast)
+========================================= */
+
+/* Tinted page background, so the white cards stand out */
+.drivenow-layout,
+.drivenow-main {
+    background: #e9eef5;
+}
+
+/* Page headers become coloured banners */
+.drive-page-header,
+.dashboard-welcome {
+    background: linear-gradient(135deg, #142438 0%, #1d4a6b 60%, #16a36a 150%);
+    border-radius: 14px;
+    padding: 26px 28px;
+    box-shadow: 0 6px 18px rgba(20, 36, 56, 0.18);
+}
+
+    .drive-page-header h1,
+    .dashboard-welcome h1 {
+        color: #fff;
+    }
+
+    .drive-page-header p,
+    .dashboard-welcome p,
+    .dashboard-date {
+        color: rgba(255, 255, 255, 0.78);
+    }
+
+.drive-eyebrow {
+    color: #7be3b5;
+}
+
+.dashboard-welcome .btn-outline-primary,
+.dashboard-welcome .btn-outline-secondary,
+.drive-page-header .btn-outline-primary,
+.drive-page-header .btn-outline-secondary {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.55);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+    .dashboard-welcome .btn-outline-primary:hover,
+    .dashboard-welcome .btn-outline-secondary:hover,
+    .drive-page-header .btn-outline-primary:hover,
+    .drive-page-header .btn-outline-secondary:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+/* Statistic cards: colour-coded edge and tint */
+.booking-stat-card {
+    border-left: 6px solid #cbd5e1;
+}
+
+    .booking-stat-card h3 {
+        font-size: 30px;
+    }
+
+    .booking-stat-card:has(.booking-stat-icon.blue) {
+        border-left-color: #2563c9;
+        background: linear-gradient(135deg, #fff 55%, #e4eeff 100%);
+    }
+
+    .booking-stat-card:has(.booking-stat-icon.green) {
+        border-left-color: #16a36a;
+        background: linear-gradient(135deg, #fff 55%, #e2f7ec 100%);
+    }
+
+    .booking-stat-card:has(.booking-stat-icon.orange) {
+        border-left-color: #ed963b;
+        background: linear-gradient(135deg, #fff 55%, #fff0dc 100%);
+    }
+
+    .booking-stat-card:has(.booking-stat-icon.purple) {
+        border-left-color: #8964d9;
+        background: linear-gradient(135deg, #fff 55%, #efe9ff 100%);
+    }
+
+/* Panels get a coloured top edge */
+.dashboard-panel,
+.booking-table-card,
+.location-info-card,
+.dashboard-quick-actions {
+    border-top: 4px solid #16a36a;
+}
+
+/* Tables: dark header, zebra rows, clear hover */
+.booking-table thead th,
+.cars-table thead th,
+.dashboard-recent-table thead th {
+    background: #1b3550;
+    color: #d7e4f0;
+    border-bottom: 0;
+}
+
+.booking-table tbody tr:nth-child(even),
+.cars-table tbody tr:nth-child(even),
+.dashboard-recent-table tbody tr:nth-child(even) {
+    background: #f5f8fc;
+}
+
+.booking-table tbody tr:hover,
+.cars-table tbody tr:hover,
+.dashboard-recent-table tbody tr:hover {
+    background: #e6f4ed;
+}
+
+/* Status pills: solid colours, readable at a glance */
+.booking-status {
+    padding: 6px 11px;
+    font-size: 11px;
+}
+
+    .booking-status.finished {
+        background: #6b7788;
+        color: #fff;
+    }
+
+    .booking-status.upcoming {
+        background: #2563c9;
+        color: #fff;
+    }
+
+    .booking-status.progress {
+        background: #0f8a5b;
+        color: #fff;
+    }
+
+        .booking-status.finished .status-dot,
+        .booking-status.upcoming .status-dot,
+        .booking-status.progress .status-dot {
+            background: #fff;
+        }
+
+.cars-unavailable-status {
+    background: #c93a3a;
+    color: #fff;
+}
+
+    .cars-unavailable-status .status-dot {
+        background: #fff;
+    }
+
+/* Unavailable vehicles warning: impossible to miss */
+.booking-warning-card {
+    background: #fff4e0;
+    border-color: #f0c27a;
+    border-left: 6px solid #ed963b;
+}
+
+/* Fleet availability bar: thicker */
+.fleet-progress {
+    height: 14px;
+}
+
+/* Sidebar: stronger active item */
+.drivenow-sidebar .nav-link.active {
+    box-shadow: 0 4px 14px rgba(22, 163, 106, 0.35);
+}
+
+
+/* Sidebar account section */
+.sidebar-account {
+    margin-top: auto;
+    padding: 20px 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sidebar-account-heading {
+    color: #8fa1b5;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    margin-bottom: 15px;
+}
+
+.sidebar-account-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    min-width: 0;
+}
+
+.sidebar-account-avatar {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(22, 163, 106, 0.18);
+    color: #35c58b;
+    border-radius: 10px;
+    font-size: 18px;
+}
+
+.sidebar-account-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 3px;
+}
+
+    .sidebar-account-info strong {
+        color: #ffffff;
+        font-size: 13px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sidebar-account-info span {
+        color: #9eafc1;
+        font-size: 11px;
+    }
+
+.sidebar-logout {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    background: transparent;
+    color: #d3dce6;
+    font-size: 13px;
+    text-align: left;
+    transition: all 0.2s ease;
+}
+
+    .sidebar-logout:hover {
+        background: rgba(220, 70, 70, 0.12);
+        border-color: rgba(220, 70, 70, 0.35);
+        color: #ff8585;
+    }
+
+
+/* Sidebar navigation */
+.sidebar-navigation {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+    .sidebar-navigation nav {
+        width: 100%;
+    }
+
+    .sidebar-navigation .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        color: #cbd5e1;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+        .sidebar-navigation .nav-link i {
+            font-size: 17px;
+        }
+
+        .sidebar-navigation .nav-link:hover {
+            background: rgba(255,255,255,0.08);
+            color: #ffffff;
+        }
+
+        .sidebar-navigation .nav-link.active {
+            background: #16a36a;
+            color: #ffffff;
+        }
+
+.nav-link-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Account section */
+.sidebar-account {
+    margin-top: auto;
+    padding: 20px 18px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+}
+
+.sidebar-account-heading {
+    color: #8fa1b5;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    margin-bottom: 15px;
+}
+
+.sidebar-account-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    min-width: 0;
+}
+
+.sidebar-account-avatar {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(22,163,106,0.18);
+    color: #35c58b;
+    border-radius: 10px;
+    font-size: 18px;
+}
+
+.sidebar-account-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 3px;
+}
+
+    .sidebar-account-info strong {
+        color: #ffffff;
+        font-size: 13px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sidebar-account-info span {
+        color: #9eafc1;
+        font-size: 11px;
+    }
+
+.sidebar-logout {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    background: transparent;
+    color: #d3dce6;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+    .sidebar-logout:hover {
+        background: rgba(220,70,70,0.12);
+        border-color: rgba(220,70,70,0.35);
+        color: #ff8585;
+    }
+
+
+/* =========================================
+   DRIVENOW SIDEBAR NAVIGATION
+========================================= */
+
+.sidebar-navigation {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+}
+
+/* Menu */
+
+.sidebar-menu {
+    width: 100%;
+}
+
+.sidebar-section-label {
+    padding: 18px 22px 10px;
+    color: #8495a9;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 0 12px;
+}
+
+.sidebar-nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    padding: 12px 14px;
+    color: #c1ccda;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+    .sidebar-nav-link > i {
+        width: 20px;
+        text-align: center;
+        font-size: 16px;
+        color: #91a2b5;
+        transition: color 0.2s ease;
+    }
+
+    .sidebar-nav-link:hover {
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.07);
+    }
+
+        .sidebar-nav-link:hover > i {
+            color: #ffffff;
+        }
+
+    /* Active navigation item */
+
+    .sidebar-nav-link.active {
+        color: #ffffff;
+        background: rgba(22, 163, 106, 0.18);
+        font-weight: 600;
+    }
+
+        .sidebar-nav-link.active > i {
+            color: #35c58b;
+        }
+
+        .sidebar-nav-link.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 9px;
+            bottom: 9px;
+            width: 3px;
+            border-radius: 0 4px 4px 0;
+            background: #16a36a;
+        }
+
+/* Navigation counters */
+
+.sidebar-counter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 23px;
+    height: 22px;
+    padding: 0 7px;
+    margin-left: auto;
+    border-radius: 6px;
+    background: rgba(22, 163, 106, 0.18);
+    color: #55d6a0;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.booking-counter {
+    background: rgba(245, 180, 65, 0.15);
+    color: #f5c46b;
+}
+
+/* =========================================
+   ACCOUNT SECTION
+========================================= */
+
+.sidebar-account {
+    margin-top: auto;
+    padding: 15px 12px 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+    .sidebar-account .sidebar-section-label {
+        padding: 5px 10px 14px;
+    }
+
+.sidebar-profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.045);
+    min-width: 0;
+}
+
+.sidebar-profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 37px;
+    height: 37px;
+    border-radius: 9px;
+    background: rgba(22, 163, 106, 0.18);
+    color: #43ce96;
+    font-size: 18px;
+}
+
+.sidebar-profile-details {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+    .sidebar-profile-details strong {
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sidebar-profile-details > span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: #9eafc1;
+        font-size: 11px;
+    }
+
+.sidebar-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #35c58b;
+}
+
+/* Logout */
+
+.sidebar-logout {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: #bdc9d6;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+    .sidebar-logout i {
+        font-size: 16px;
+    }
+
+    .sidebar-logout:hover {
+        color: #ff9292;
+        background: rgba(220, 70, 70, 0.10);
+        border-color: rgba(220, 70, 70, 0.15);
+    }

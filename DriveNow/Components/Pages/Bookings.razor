@@ -5,119 +5,320 @@
 
 <PageTitle>Bookings - DriveNow</PageTitle>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h3 mb-0">Bookings</h1>
-    <div class="d-flex gap-2">
-        <button class="btn btn-outline-primary btn-sm" @onclick="LoadAsync"
-                disabled="@(isLoading || isSaving || isDeleting)">
-            🔄 Refresh
-        </button>
-        <button class="btn btn-primary btn-sm" @onclick="StartAdd"
-                disabled="@(isLoading || isSaving || isDeleting || cars.Count == 0)">
-            ➕ New booking
-        </button>
-    </div>
-</div>
+<div class="drive-page">
 
-<AppAlert Message="@errorMessage" Type="danger" />
-<AppAlert Message="@successMessage" Type="success" Dismissible="true" OnDismiss="DismissSuccess" />
-
-@if (showForm)
-{
-    <BookingForm Model="formModel"
-                 Cars="cars"
-                 ExistingBookings="bookings"
-                 IsBusy="isSaving"
-                 ErrorMessage="@formError"
-                 OnSubmit="SaveAsync"
-                 OnCancel="CancelForm" />
-}
-
-<ConfirmDeleteModal Show="showDeleteModal"
-                    Title="Cancel booking"
-                    Message="@DeleteMessage"
-                    IsBusy="isDeleting"
-                    OnConfirm="ConfirmDeleteAsync"
-                    OnCancel="CancelDelete" />
-
-@if (isLoading)
-{
-    <LoadingSpinner Text="Loading bookings..." />
-}
-else
-{
-    var unavailable = UnavailableNow;
-
-    @if (unavailable.Count > 0)
-    {
-        <div class="alert alert-warning">
-            <strong>🚫 Vehicles unavailable right now (active bookings)</strong>
-            <ul class="mb-0 mt-2">
-                @foreach (var b in unavailable)
-                {
-                    <li>
-                        @CarName(b.CarId) — booked until @b.EndDate.ToString("dd MMM yyyy")
-                        (@b.CustomerName)
-                    </li>
-                }
-            </ul>
+    @* Page Header *@
+    <div class="drive-page-header">
+        <div>
+            <span class="drive-eyebrow">BOOKING MANAGEMENT</span>
+            <h1>Bookings</h1>
+            <p>Manage reservations, track rental periods and monitor vehicle availability.</p>
         </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-outline-secondary"
+                    @onclick="LoadAsync"
+                    disabled="@(isLoading || isSaving || isDeleting)">
+                <i class="bi bi-arrow-clockwise me-1"></i>
+                Refresh
+            </button>
+
+            <button class="btn btn-primary"
+                    @onclick="StartAdd"
+                    disabled="@(isLoading || isSaving || isDeleting || cars.Count == 0)">
+                <i class="bi bi-plus-lg me-1"></i>
+                New booking
+            </button>
+        </div>
+    </div>
+
+    <AppAlert Message="@errorMessage" Type="danger" />
+    <AppAlert Message="@successMessage"
+              Type="success"
+              Dismissible="true"
+              OnDismiss="DismissSuccess" />
+
+    @if (showForm)
+    {
+        <BookingForm Model="formModel"
+                     Cars="cars"
+                     ExistingBookings="bookings"
+                     IsBusy="isSaving"
+                     ErrorMessage="@formError"
+                     OnSubmit="SaveAsync"
+                     OnCancel="CancelForm" />
     }
 
-    @if (bookings.Count == 0)
+    <ConfirmDeleteModal Show="showDeleteModal"
+                        Title="Cancel booking"
+                        Message="@DeleteMessage"
+                        IsBusy="isDeleting"
+                        OnConfirm="ConfirmDeleteAsync"
+                        OnCancel="CancelDelete" />
+
+    @if (isLoading)
     {
-        @if (errorMessage is null)
-        {
-            <p class="text-muted">No bookings found.</p>
-        }
+        <LoadingSpinner Text="Loading bookings..." />
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-striped table-hover align-middle">
-                <thead class="table-dark">
-                    <tr>
-                        <th>Customer</th>
-                        <th>Car</th>
-                        <th>Start</th>
-                        <th>End</th>
-                        <th>Days</th>
-                        <th class="text-end">Est. cost</th>
-                        <th>Status</th>
-                        <th class="text-end">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var booking in bookings)
-                    {
-                        var status = StatusOf(booking);
-                        var days = (booking.EndDate.Date - booking.StartDate.Date).Days;
-                        var car = CarFor(booking);
+        var activeCount = bookings.Count(b =>
+            b.StartDate.Date <= DateTime.Today &&
+            b.EndDate.Date >= DateTime.Today);
 
-                        <tr @key="booking.Id">
-                            <td>@booking.CustomerName</td>
-                            <td>@CarName(booking.CarId)</td>
-                            <td>@booking.StartDate.ToString("dd MMM yyyy")</td>
-                            <td>@booking.EndDate.ToString("dd MMM yyyy")</td>
-                            <td>@days</td>
-                            <td class="text-end">
-                                @(car is null ? "–" : "€" + (days * car.DailyRate).ToString("N2"))
-                            </td>
-                            <td><span class="badge @status.Css">@status.Text</span></td>
-                            <td class="text-end">
-                                <button class="btn btn-sm btn-outline-danger"
-                                        @onclick="() => StartDelete(booking)"
-                                        disabled="@(isSaving || isDeleting)">
-                                    🗑️ Delete
-                                </button>
-                            </td>
-                        </tr>
+        var upcomingCount = bookings.Count(b =>
+            b.StartDate.Date > DateTime.Today);
+
+        var completedCount = bookings.Count(b =>
+            b.EndDate.Date < DateTime.Today);
+
+        // One entry per vehicle (a car can have more than one active booking)
+        var unavailableVehicles = UnavailableNow
+            .GroupBy(b => b.CarId)
+            .Select(g => new
+            {
+                CarId = g.Key,
+                Until = g.Max(x => x.EndDate),
+                Customers = string.Join(", ", g.Select(x => x.CustomerName).Distinct())
+            })
+            .OrderBy(v => v.Until)
+            .ToList();
+
+        @* Statistics *@
+        <div class="row g-3 mb-4">
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="booking-stat-card">
+                    <div class="booking-stat-icon blue">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <div>
+                        <span>Total bookings</span>
+                        <h3>@bookings.Count</h3>
+                        <small>All reservations</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="booking-stat-card">
+                    <div class="booking-stat-icon green">
+                        <i class="bi bi-car-front"></i>
+                    </div>
+                    <div>
+                        <span>Active bookings</span>
+                        <h3>@activeCount</h3>
+                        <small>Currently in progress</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="booking-stat-card">
+                    <div class="booking-stat-icon orange">
+                        <i class="bi bi-calendar-event"></i>
+                    </div>
+                    <div>
+                        <span>Upcoming</span>
+                        <h3>@upcomingCount</h3>
+                        <small>Future reservations</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="booking-stat-card">
+                    <div class="booking-stat-icon purple">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+                    <div>
+                        <span>Completed</span>
+                        <h3>@completedCount</h3>
+                        <small>Finished reservations</small>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        @* Unavailable vehicles: one-line summary, list opens on demand *@
+        @if (unavailableVehicles.Count > 0)
+        {
+            <div class="booking-warning-card mb-4">
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <div class="booking-warning-icon">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+
+                    <div class="flex-grow-1">
+                        <h5 class="mb-1">
+                            @unavailableVehicles.Count
+                            @(unavailableVehicles.Count == 1 ? "vehicle is" : "vehicles are")
+                            currently unavailable
+                        </h5>
+                        <p class="mb-0">
+                            Active bookings are using @(unavailableVehicles.Count == 1 ? "this vehicle" : "these vehicles") right now.
+                        </p>
+                    </div>
+
+                    <button class="btn btn-sm btn-outline-dark" @onclick="ToggleUnavailable">
+                        <i class="bi @(showUnavailable ? "bi-chevron-up" : "bi-chevron-down") me-1"></i>
+                        @(showUnavailable ? "Hide list" : "Show list")
+                    </button>
+                </div>
+
+                @if (showUnavailable)
+                {
+                    <div class="booking-unavailable-list mt-3"
+                         style="max-height: 240px; overflow-y: auto;">
+                        @foreach (var v in unavailableVehicles)
+                        {
+                            <div class="booking-unavailable-item" @key="v.CarId">
+                                <div>
+                                    <strong>@CarName(v.CarId)</strong>
+                                    <span>@v.Customers</span>
+                                </div>
+
+                                <span class="unavailable-date">
+                                    Until @v.Until.ToString("dd MMM yyyy")
+                                </span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+
+        @* Bookings Table *@
+        <div class="booking-table-card">
+
+            <div class="booking-table-header">
+                <div>
+                    <h4>All bookings</h4>
+                    <p>Overview of customer reservations and rental details.</p>
+                </div>
+
+                <span class="booking-count">
+                    @bookings.Count reservations
+                </span>
+            </div>
+
+            @if (bookings.Count == 0)
+            {
+                <div class="booking-empty-state">
+                    <div class="booking-empty-icon">
+                        <i class="bi bi-calendar2-x"></i>
+                    </div>
+
+                    <h5>No bookings yet</h5>
+                    <p>There are currently no reservations in the system.</p>
+
+                    @if (cars.Count > 0)
+                    {
+                        <button class="btn btn-primary"
+                                @onclick="StartAdd">
+                            <i class="bi bi-plus-lg me-1"></i>
+                            Create your first booking
+                        </button>
                     }
-                </tbody>
-            </table>
+                    else
+                    {
+                        <p class="text-muted">
+                            Add a vehicle before creating a booking.
+                        </p>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table booking-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Vehicle</th>
+                                <th>Start date</th>
+                                <th>End date</th>
+                                <th>Days</th>
+                                <th class="text-end">Est. cost</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var booking in bookings)
+                            {
+                                var status = StatusOf(booking);
+                                var days = (booking.EndDate.Date - booking.StartDate.Date).Days;
+                                var car = CarFor(booking);
+
+                                <tr @key="booking.Id">
+                                    <td>
+                                        <div class="booking-customer">
+                                            <div class="customer-avatar">
+                                                @(!string.IsNullOrWhiteSpace(booking.CustomerName)
+                                                    ? booking.CustomerName.Substring(0, 1).ToUpper()
+                                                    : "?")
+                                            </div>
+
+                                            <strong>@booking.CustomerName</strong>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="booking-vehicle">
+                                            <strong>@CarName(booking.CarId)</strong>
+                                            <small>Vehicle rental</small>
+                                        </div>
+                                    </td>
+
+                                    <td>@booking.StartDate.ToString("dd MMM yyyy")</td>
+
+                                    <td>@booking.EndDate.ToString("dd MMM yyyy")</td>
+
+                                    <td>
+                                        <span class="booking-days">@days days</span>
+                                    </td>
+
+                                    <td class="text-end">
+                                        <strong class="booking-price">
+                                            @(car is null
+                                                ? "–"
+                                                : "€" + (days * car.DailyRate).ToString("N2"))
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        <span class="booking-status @status.Css">
+                                            <span class="status-dot"></span>
+                                            @status.Text
+                                        </span>
+                                    </td>
+
+                                    <td class="text-end">
+                                        <button class="btn btn-sm booking-delete-btn"
+                                                title="Delete booking"
+                                                @onclick="() => StartDelete(booking)"
+                                                disabled="@(isSaving || isDeleting)">
+                                            <i class="bi bi-trash3 me-1"></i>
+                                            Delete
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+            <div class="booking-table-footer">
+                Showing @bookings.Count booking(s)
+            </div>
+
         </div>
     }
-}
+</div>
 
 @code {
     private List<Booking> bookings = new();
@@ -125,6 +326,9 @@ else
     private bool isLoading = true;
     private string? errorMessage;
     private string? successMessage;
+
+    // Unavailable-vehicles panel (collapsed by default)
+    private bool showUnavailable;
 
     // Form state
     private bool showForm;
@@ -142,7 +346,6 @@ else
         : $"Delete the booking for {bookingToDelete.CustomerName} ({CarName(bookingToDelete.CarId)}, " +
           $"{bookingToDelete.StartDate:dd MMM yyyy} to {bookingToDelete.EndDate:dd MMM yyyy})? This cannot be undone.";
 
-    // Bookings that are happening today: these cars cannot be rented right now
     private List<Booking> UnavailableNow => bookings
         .Where(b => b.StartDate.Date <= DateTime.Today && b.EndDate.Date >= DateTime.Today)
         .OrderBy(b => b.EndDate)
@@ -160,29 +363,40 @@ else
 
         var carsTask = CarService.GetAllAsync();
         var bookingsTask = BookingService.GetAllAsync();
+
         await Task.WhenAll(carsTask, bookingsTask);
 
         var carsResult = await carsTask;
         var bookingsResult = await bookingsTask;
 
         cars = carsResult.Success ? carsResult.Data! : new List<Car>();
+
         bookings = bookingsResult.Success
             ? bookingsResult.Data!.OrderByDescending(b => b.StartDate).ToList()
             : new List<Booking>();
 
         var errors = new List<string>();
-        if (!carsResult.Success) errors.Add(carsResult.ErrorMessage!);
-        if (!bookingsResult.Success) errors.Add(bookingsResult.ErrorMessage!);
+
+        if (!carsResult.Success)
+            errors.Add(carsResult.ErrorMessage!);
+
+        if (!bookingsResult.Success)
+            errors.Add(bookingsResult.ErrorMessage!);
+
         errorMessage = errors.Count > 0 ? string.Join(" ", errors) : null;
 
         isLoading = false;
     }
 
-    private Car? CarFor(Booking booking) => cars.FirstOrDefault(c => c.Id == booking.CarId);
+    private void ToggleUnavailable() => showUnavailable = !showUnavailable;
+
+    private Car? CarFor(Booking booking) =>
+        cars.FirstOrDefault(c => c.Id == booking.CarId);
 
     private string CarName(int carId)
     {
         var car = cars.FirstOrDefault(c => c.Id == carId);
+
         return car is null
             ? $"Car #{carId}"
             : $"{car.Make} {car.Model} ({car.RegistrationNumber})";
@@ -191,9 +405,14 @@ else
     private static (string Text, string Css) StatusOf(Booking booking)
     {
         var today = DateTime.Today;
-        if (booking.EndDate.Date < today) return ("Finished", "bg-secondary");
-        if (booking.StartDate.Date > today) return ("Upcoming", "bg-info text-dark");
-        return ("In progress", "bg-warning text-dark");
+
+        if (booking.EndDate.Date < today)
+            return ("Finished", "finished");
+
+        if (booking.StartDate.Date > today)
+            return ("Upcoming", "upcoming");
+
+        return ("In progress", "progress");
     }
 
     private void StartAdd()
@@ -222,11 +441,11 @@ else
             successMessage = $"Booking created for {booking.CustomerName}.";
             showForm = false;
             isSaving = false;
+
             await LoadAsync();
         }
         else
         {
-            // Keep the form open, e.g. when the API replies 409 because of an overlap
             formError = result.ErrorMessage;
             isSaving = false;
         }

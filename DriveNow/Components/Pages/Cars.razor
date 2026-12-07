@@ -1,135 +1,327 @@
-﻿@page "/cars"
+﻿
+@page "/cars"
 @attribute [Authorize]
 @inject CarService CarService
 @inject AppState AppState
 
 <PageTitle>Cars - DriveNow</PageTitle>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h3 mb-0">Cars</h1>
-    <div class="d-flex gap-2">
-        <button class="btn btn-outline-primary btn-sm" @onclick="LoadAsync" disabled="@(isLoading || isSaving || isDeleting)">
-            🔄 Refresh
-        </button>
-        <button class="btn btn-primary btn-sm" @onclick="StartAdd" disabled="@(isSaving || isDeleting)">
-            ➕ Add car
-        </button>
+<div class="drive-page">
+
+    @* Page Header *@
+    <div class="drive-page-header">
+        <div>
+            <span class="drive-eyebrow">FLEET MANAGEMENT</span>
+            <h1>Vehicle Inventory</h1>
+            <p>Manage your fleet, monitor availability and maintain vehicle information.</p>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-outline-secondary"
+                    @onclick="LoadAsync"
+                    disabled="@(isLoading || isSaving || isDeleting)">
+                <i class="bi bi-arrow-clockwise me-1"></i>
+                Refresh
+            </button>
+
+            <button class="btn btn-primary"
+                    @onclick="StartAdd"
+                    disabled="@(isSaving || isDeleting)">
+                <i class="bi bi-plus-lg me-1"></i>
+                Add vehicle
+            </button>
+        </div>
     </div>
-</div>
 
-<AppAlert Message="@errorMessage" Type="danger" />
-<AppAlert Message="@successMessage" Type="success" Dismissible="true" OnDismiss="DismissSuccess" />
+    <AppAlert Message="@errorMessage" Type="danger" />
+    <AppAlert Message="@successMessage"
+              Type="success"
+              Dismissible="true"
+              OnDismiss="DismissSuccess" />
 
-@if (showForm)
-{
-    <CarForm @key="formModel.Id"
-             Title="@(isEditing ? "Edit car" : "Add a new car")"
-             Model="formModel"
-             IsBusy="isSaving"
-             ErrorMessage="@formError"
-             OnSubmit="SaveAsync"
-             OnCancel="CancelForm" />
-}
-
-<ConfirmDeleteModal Show="showDeleteModal"
-                    Title="Delete car"
-                    Message="@DeleteMessage"
-                    IsBusy="isDeleting"
-                    OnConfirm="ConfirmDeleteAsync"
-                    OnCancel="CancelDelete" />
-
-@if (isLoading)
-{
-    <LoadingSpinner Text="Loading cars..." />
-}
-else if (cars.Count == 0)
-{
-    @if (errorMessage is null)
+    @* Add / Edit Form *@
+    @if (showForm)
     {
-        <p class="text-muted">No cars found.</p>
+        <CarForm @key="formModel.Id"
+                 Title="@(isEditing ? "Edit vehicle" : "Add a new vehicle")"
+                 Model="formModel"
+                 IsBusy="isSaving"
+                 ErrorMessage="@formError"
+                 OnSubmit="SaveAsync"
+                 OnCancel="CancelForm" />
     }
-}
-else
-{
-    var filteredCars = FilteredCars;
 
-    <div class="row g-2 mb-3">
-        <div class="col-12 col-md-6">
-            <SearchBox @bind-Value="searchText"
-                       Placeholder="Search by registration, make, model or fuel..." />
-        </div>
-        <div class="col-12 col-md-3">
-            <select class="form-select" @bind="availabilityFilter">
-                <option value="all">All cars</option>
-                <option value="available">Available only</option>
-                <option value="unavailable">Unavailable only</option>
-            </select>
-        </div>
-        <div class="col-12 col-md-3 d-flex align-items-center text-muted small">
-            Showing @filteredCars.Count of @cars.Count cars
-        </div>
-    </div>
+    @* Delete Confirmation *@
+    <ConfirmDeleteModal Show="showDeleteModal"
+                        Title="Delete vehicle"
+                        Message="@DeleteMessage"
+                        IsBusy="isDeleting"
+                        OnConfirm="ConfirmDeleteAsync"
+                        OnCancel="CancelDelete" />
 
-    @if (filteredCars.Count == 0)
+    @if (isLoading)
     {
-        <div class="alert alert-secondary">No cars match your search or filter.</div>
+        <LoadingSpinner Text="Loading vehicle inventory..." />
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-striped table-hover align-middle">
-                <thead class="table-dark">
-                    <tr>
-                        <th>Registration</th>
-                        <th>Make</th>
-                        <th>Model</th>
-                        <th>Year</th>
-                        <th>Fuel</th>
-                        <th class="text-end">Daily rate</th>
-                        <th>Status</th>
-                        <th class="text-end">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var car in filteredCars)
-                    {
-                        <tr @key="car.Id">
-                            <td>@car.RegistrationNumber</td>
-                            <td>@car.Make</td>
-                            <td>@car.Model</td>
-                            <td>@car.Year</td>
-                            <td>@car.FuelType</td>
-                            <td class="text-end">€@car.DailyRate.ToString("N2")</td>
-                            <td>
-                                @if (car.Available)
-                                {
-                                    <span class="badge bg-success">Available</span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-danger">Unavailable</span>
-                                }
-                            </td>
-                            <td class="text-end text-nowrap">
-                                <button class="btn btn-sm btn-outline-primary" @onclick="() => StartEdit(car)"
-                                        disabled="@(isSaving || isDeleting)">
-                                    ✏️ Edit
-                                </button>
-                                                                @if (isAdmin)
-                                {
-                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => StartDelete(car)"
-                                            disabled="@(isSaving || isDeleting)">
-                                        🗑️ Delete
-                                    </button>
-                                }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+        var filteredCars = FilteredCars;
+        var availableCount = cars.Count(c => c.Available);
+        var unavailableCount = cars.Count(c => !c.Available);
+        var averageRate = cars.Count == 0 ? 0 : cars.Average(c => c.DailyRate);
+
+        @* Dashboard Statistics *@
+        <div class="row g-3 mb-4">
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="booking-stat-card">
+                    <div class="booking-stat-icon blue">
+                        <i class="bi bi-car-front"></i>
+                    </div>
+                    <div>
+                        <span>Total vehicles</span>
+                        <h3>@cars.Count</h3>
+                        <small>Registered in your fleet</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="booking-stat-card">
+                    <div class="booking-stat-icon green">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <div>
+                        <span>Available</span>
+                        <h3>@availableCount</h3>
+                        <small>Ready for rental</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="booking-stat-card">
+                    <div class="booking-stat-icon orange">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <div>
+                        <span>Unavailable</span>
+                        <h3>@unavailableCount</h3>
+                        <small>Currently not available</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="booking-stat-card">
+                    <div class="booking-stat-icon purple">
+                        <i class="bi bi-currency-euro"></i>
+                    </div>
+                    <div>
+                        <span>Average daily rate</span>
+                        <h3>€@averageRate.ToString("N2")</h3>
+                        <small>Across all vehicles</small>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        @* Inventory Section *@
+        <div class="booking-table-card">
+
+            <div class="booking-table-header cars-table-heading">
+                <div>
+                    <h4>Vehicle inventory</h4>
+                    <p>View and manage all registered vehicles in your fleet.</p>
+                </div>
+
+                <span class="booking-count">
+                    @cars.Count vehicles
+                </span>
+            </div>
+
+            @* Search and Filters *@
+            <div class="cars-filter-section">
+
+                <div class="cars-search">
+                    <SearchBox @bind-Value="searchText"
+                               Placeholder="Search registration, make, model or fuel..." />
+                </div>
+
+                <div class="cars-filter">
+                    <i class="bi bi-funnel"></i>
+                    <select class="form-select"
+                            @bind="availabilityFilter"
+                            aria-label="Filter vehicles by availability">
+                        <option value="all">All vehicles</option>
+                        <option value="available">Available only</option>
+                        <option value="unavailable">Unavailable only</option>
+                    </select>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(searchText) || availabilityFilter != "all")
+                {
+                    <button class="btn btn-light cars-clear-btn"
+                            @onclick="ClearFilters">
+                        <i class="bi bi-x-circle me-1"></i>
+                        Clear filters
+                    </button>
+                }
+
+                <div class="cars-results-count">
+                    Showing <strong>@filteredCars.Count</strong> of @cars.Count vehicles
+                </div>
+
+            </div>
+
+            @if (cars.Count == 0)
+            {
+                <div class="booking-empty-state">
+                    <div class="booking-empty-icon">
+                        <i class="bi bi-car-front"></i>
+                    </div>
+
+                    <h5>Your fleet is empty</h5>
+                    <p>Start building your vehicle inventory by adding your first car.</p>
+
+                    <button class="btn btn-primary" @onclick="StartAdd">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Add your first vehicle
+                    </button>
+                </div>
+            }
+            else if (filteredCars.Count == 0)
+            {
+                <div class="booking-empty-state">
+                    <div class="booking-empty-icon">
+                        <i class="bi bi-search"></i>
+                    </div>
+
+                    <h5>No vehicles found</h5>
+                    <p>Try changing your search or availability filters.</p>
+
+                    <button class="btn btn-outline-secondary"
+                            @onclick="ClearFilters">
+                        Clear filters
+                    </button>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table booking-table cars-table align-middle mb-0">
+
+                        <thead>
+                            <tr>
+                                <th>Vehicle</th>
+                                <th>Registration</th>
+                                <th>Year</th>
+                                <th>Fuel type</th>
+                                <th class="text-end">Daily rate</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var car in filteredCars)
+                            {
+                                <tr @key="car.Id">
+
+                                    <td>
+                                        <div class="cars-vehicle-cell">
+                                            <div class="cars-vehicle-icon">
+                                                <i class="bi bi-car-front-fill"></i>
+                                            </div>
+
+                                            <div>
+                                                <strong>@car.Make @car.Model</strong>
+                                                <small>Vehicle ID #@car.Id</small>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <span class="cars-registration">
+                                            @car.RegistrationNumber
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="cars-year">@car.Year</span>
+                                    </td>
+
+                                    <td>
+                                        <span class="cars-fuel">
+                                            <i class="bi bi-fuel-pump me-1"></i>
+                                            @car.FuelType
+                                        </span>
+                                    </td>
+
+                                    <td class="text-end">
+                                        <div class="cars-price">
+                                            €@car.DailyRate.ToString("N2")
+                                            <small>/ day</small>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        @if (car.Available)
+                                        {
+                                            <span class="booking-status progress">
+                                                <span class="status-dot"></span>
+                                                Available
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="cars-unavailable-status">
+                                                <span class="status-dot"></span>
+                                                Unavailable
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td class="text-end">
+                                        <div class="cars-actions">
+
+                                            <button class="btn cars-edit-btn"
+                                                    title="Edit vehicle"
+                                                    @onclick="() => StartEdit(car)"
+                                                    disabled="@(isSaving || isDeleting)">
+                                                <i class="bi bi-pencil"></i>
+                                                <span>Edit</span>
+                                            </button>
+
+                                            @if (isAdmin)
+                                            {
+                                                <button class="btn cars-delete-btn"
+                                                        title="Delete vehicle"
+                                                        @onclick="() => StartDelete(car)"
+                                                        disabled="@(isSaving || isDeleting)">
+                                                    <i class="bi bi-trash3"></i>
+                                                </button>
+                                            }
+
+                                        </div>
+                                    </td>
+
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+            <div class="booking-table-footer d-flex justify-content-between align-items-center">
+                <span>Vehicle inventory overview</span>
+                <span>Displaying @filteredCars.Count vehicle(s)</span>
+            </div>
+
         </div>
     }
-}
+</div>
 
 @code {
     private List<Car> cars = new();
@@ -152,15 +344,17 @@ else
     private bool isDeleting;
     private Car? carToDelete;
 
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    private bool isAdmin;
+
     private List<Car> FilteredCars =>
         cars.Where(c => MatchesSearch(c) && MatchesAvailability(c)).ToList();
 
     private string DeleteMessage => carToDelete is null
         ? string.Empty
         : $"Are you sure you want to delete {carToDelete.Make} {carToDelete.Model} ({carToDelete.RegistrationNumber})? This cannot be undone.";
-
-       [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
-    private bool isAdmin;
 
     protected override async Task OnInitializedAsync()
     {
@@ -179,6 +373,7 @@ else
         errorMessage = null;
 
         var result = await CarService.GetAllAsync();
+
         if (result.Success)
         {
             cars = result.Data!;
@@ -203,7 +398,7 @@ else
 
     private void StartEdit(Car car)
     {
-        // Edit a COPY, so the table doesn't change until the save succeeds
+        // Edit a copy so the table only changes after a successful save.
         formModel = new Car
         {
             Id = car.Id,
@@ -215,6 +410,7 @@ else
             Available = car.Available,
             FuelType = car.FuelType
         };
+
         isEditing = true;
         formError = null;
         successMessage = null;
@@ -233,6 +429,7 @@ else
         formError = null;
 
         ApiResult result;
+
         if (isEditing)
             result = await CarService.UpdateAsync(car);
         else
@@ -240,15 +437,18 @@ else
 
         if (result.Success)
         {
-            successMessage = isEditing ? "Car updated successfully." : "Car added successfully.";
+            successMessage = isEditing
+                ? "Car updated successfully."
+                : "Car added successfully.";
+
             showForm = false;
             isSaving = false;
+
             await LoadAsync();
             await AppState.RefreshAsync();
         }
         else
         {
-            // Keep the form open so the user can fix the problem (e.g. duplicate registration)
             formError = result.ErrorMessage;
             isSaving = false;
         }
@@ -270,7 +470,7 @@ else
 
     private async Task ConfirmDeleteAsync()
     {
-                if (!isAdmin)
+        if (!isAdmin)
         {
             showDeleteModal = false;
             carToDelete = null;
@@ -282,6 +482,7 @@ else
             return;
 
         isDeleting = true;
+
         var name = $"{carToDelete.Make} {carToDelete.Model} ({carToDelete.RegistrationNumber})";
 
         var result = await CarService.DeleteAsync(carToDelete.Id);
@@ -293,21 +494,28 @@ else
         if (result.Success)
         {
             successMessage = $"{name} was deleted.";
+
             await LoadAsync();
             await AppState.RefreshAsync();
         }
         else
         {
-            // e.g. the car has active bookings: the service gives a friendly message
             errorMessage = result.ErrorMessage;
         }
     }
 
     private void DismissSuccess() => successMessage = null;
 
+    private void ClearFilters()
+    {
+        searchText = string.Empty;
+        availabilityFilter = "all";
+    }
+
     private bool MatchesSearch(Car car)
     {
         var term = searchText.Trim();
+
         if (term.Length == 0)
             return true;
 

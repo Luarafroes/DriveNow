@@ -1,55 +1,89 @@
 ﻿@inherits LayoutComponentBase
-@inject AuthService AuthService
-@inject NavigationManager Navigation
 
-<div class="container-fluid">
-    <div class="row min-vh-100">
+<div class="drivenow-layout">
 
-        <aside class="col-12 col-md-3 col-lg-2 bg-dark text-white p-0">
-            <NavMenu />
-        </aside>
+    @* Sidebar *@
+    <aside class="drivenow-sidebar">
 
-        <div class="col-12 col-md-9 col-lg-10 p-0 d-flex flex-column">
-            <header class="bg-light border-bottom px-4 py-2 d-flex justify-content-end align-items-center">
-                <AuthorizeView>
-                    <Authorized>
-                        <span class="me-2">Hello, @context.User.Identity?.Name</span>
-                        <span class="badge bg-secondary me-3">@(context.User.IsInRole("Admin") ? "Admin" : "Staff")</span>
-                        <button class="btn btn-outline-secondary btn-sm" @onclick="Logout">Logout</button>
-                    </Authorized>
-                </AuthorizeView>
-            </header>
-
-            <main class="flex-grow-1 p-4">
-                <ErrorBoundary @ref="errorBoundary">
-                    <ChildContent>
-                        @Body
-                    </ChildContent>
-                    <ErrorContent>
-                        <div class="alert alert-danger">
-                            Something went wrong on this page. You can go back to the
-                            <a href="">dashboard</a> and try again.
-                        </div>
-                    </ErrorContent>
-                </ErrorBoundary>
-            </main>
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-icon">
+                <i class="bi bi-car-front-fill"></i>
+            </div>
+            <span>Drive<span>Now</span></span>
         </div>
 
+        <div class="sidebar-divider"></div>
+
+        <div class="sidebar-navigation-label">
+            MAIN MENU
+        </div>
+
+        <NavMenu />
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-bottom-icon">
+                <i class="bi bi-shield-check"></i>
+            </div>
+
+            <div>
+                <strong>DriveNow Portal</strong>
+                <span>Staff Management System</span>
+            </div>
+        </div>
+
+    </aside>
+
+    @* Main Content - No Top Header *@
+    <div class="drivenow-main">
+
+        <main class="drivenow-content">
+
+            <ErrorBoundary @ref="errorBoundary">
+
+                <ChildContent>
+                    @Body
+                </ChildContent>
+
+                <ErrorContent>
+                    <div class="layout-error">
+
+                        <div class="layout-error-icon">
+                            <i class="bi bi-exclamation-triangle"></i>
+                        </div>
+
+                        <h3>Something went wrong</h3>
+
+                        <p>
+                            We couldn't load this page. Please return to the dashboard
+                            and try again.
+                        </p>
+
+                        <a href="/" class="layout-error-button">
+                            <i class="bi bi-arrow-left"></i>
+                            Back to dashboard
+                        </a>
+
+                    </div>
+                </ErrorContent>
+
+            </ErrorBoundary>
+
+        </main>
+
+        <footer class="drivenow-footer">
+            <span>© @DateTime.Now.Year DriveNow. All rights reserved.</span>
+            <span>Fleet Management System</span>
+        </footer>
+
     </div>
+
 </div>
 
 @code {
     private ErrorBoundary? errorBoundary;
 
-    // When the user navigates to another page, clear any previous error
     protected override void OnParametersSet()
     {
         errorBoundary?.Recover();
-    }
-
-    private async Task Logout()
-    {
-        await AuthService.LogoutAsync();
-        Navigation.NavigateTo("login");
     }
 }
