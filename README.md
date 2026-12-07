@@ -130,22 +130,48 @@ dotnet run --project DriveNow
 
 The user accounts are hard-coded, as allowed by the assignment requirements.
 
+
 ## Screenshots
 
-The following screenshots show the main pages and features of the application:
+The following screenshots show the main pages and features of the DriveNow application.
 
-- Login page
-- Login form validation
-- Dashboard
-- Cars page with search and filters
-- Car form validation
-- Delete confirmation
-- Bookings page
-- Booking conflict message
-- Locations page
-- Location details
-- Mobile view
-- Custom 404 page
+### Login
+
+![Login Page](Screenshots/LoginPage.png)
+
+### Dashboard
+
+![Dashboard](Screenshots/Dashboard%20(2).png)
+
+### Vehicle Management
+
+The vehicle inventory page allows staff to view, search and filter cars. Admin users can also add, edit and delete vehicles.
+
+![Vehicle Inventory](Screenshots/Vehicle%20Inventory.png)
+
+![Add New Vehicle](Screenshots/AddNewVehicle.png)
+
+![Vehicle Details](Screenshots/VehicleDetails.png)
+
+### Booking Management
+
+Staff can create bookings, view booking information and manage existing reservations.
+
+![Bookings](Screenshots/Bookings.png)
+
+![Create New Booking](Screenshots/CreateNewBooking.png)
+
+### Location Management
+
+Users can view all rental branches and open an individual location to see more information.
+
+![Locations](Screenshots/Locations.png)
+
+![Location Details](Screenshots/LocationDetails.png)
+
+### Error Page
+
+![404 Not Found](Screenshots/404.png)
 
 ## Project Structure
 
