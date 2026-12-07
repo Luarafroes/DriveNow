@@ -1,3 +1,5 @@
+
+
 # DriveNow
 
 A car rental management web application developed using **Blazor Web App (.NET 10)**. The application allows staff members to log in and manage cars, create and cancel bookings, and view car rental branch locations.
@@ -130,6 +132,85 @@ dotnet run --project DriveNow
 
 The user accounts are hard-coded, as allowed by the assignment requirements.
 
+## Local Release Publishing
+
+The application can be published locally in Release mode without deploying it to a public hosting service.
+
+To check and publish the application, open the terminal in the project directory and run the following commands:
+
+**1. Clean the project**
+
+```bash
+dotnet clean
+```
+
+**2. Restore the project dependencies**
+
+```bash
+dotnet restore
+```
+
+**3. Build the application in Release mode**
+
+```bash
+dotnet build -c Release
+```
+
+**4. Publish the application**
+
+```bash
+dotnet publish -c Release
+```
+
+The published application files are generated inside:
+
+```text
+bin/Release/net10.0/publish/
+```
+
+The output folder should contain the main application DLL, configuration files, dependencies and static web assets.
+
+This allows the Release version to be checked locally before any future deployment.
+
+## Security Considerations
+
+Some security considerations were taken into account during development:
+
+- **Authentication:** A custom `AuthenticationStateProvider` is used to manage the user's authentication state.
+- **Session storage:** Login information is maintained using protected browser session storage.
+- **Authorization:** Pages are protected so users must log in before accessing the application.
+- **User roles:** Admin and Staff roles provide different levels of access within the application.
+- **Configuration:** Sensitive information such as passwords, API keys and private connection strings should not be stored in files committed to GitHub.
+- **Demo accounts:** User accounts are hard-coded for this assignment. A production application should use a secure user database and proper password hashing.
+
+For local development, sensitive configuration values can be managed using .NET User Secrets instead of storing them in committed configuration files.
+
+Example:
+
+```bash
+dotnet user-secrets init
+dotnet user-secrets set "MySettings:Example" "YourLocalValue"
+```
+
+The example setting is illustrative; the application must be configured to read any secrets that it actually needs.
+
+## Deployment
+
+The application was prepared for local execution and Release publishing. A full deployment to Microsoft Azure was not required for this project.
+
+The application could be hosted in the future using **Microsoft Azure App Service**.
+
+The general deployment process would involve:
+
+1. Publishing the application in Release mode.
+2. Creating an Azure App Service configured for the appropriate .NET version.
+3. Deploying the published application files.
+4. Configuring production settings and environment variables.
+5. Testing the application after deployment.
+
+Before a production deployment, additional configuration would be required, including secure credential management, production authentication settings and appropriate access controls.
+
+Although the application was not deployed to a public hosting service, the local Release publishing process helps prepare it for a possible future deployment.
 
 ## Screenshots
 
@@ -141,7 +222,7 @@ The following screenshots show the main pages and features of the DriveNow appli
 
 ### Dashboard
 
-![Dashboard](DriveNow/Screenshots/Dashboard%20(2).png)
+![Dashboard](DriveNow/Screenshots/Dashboard%20%282%29.png)
 
 ### Vehicle Management
 
@@ -218,6 +299,7 @@ There are a few limitations in the current version of the application:
 - Admin and Staff permissions are handled in the application interface. The external APIs do not have their own role restrictions.
 - Search and filtering are done in the browser, which might not be the best solution for very large amounts of data.
 - Bootstrap is loaded from a CDN, so an internet connection is required.
+- The application has not been deployed to a public hosting service.
 
 ## Author
 
@@ -228,3 +310,4 @@ Student ID: 78337
 Dorset College Dublin
 
 Full Stack Development 1 – CA3
+
